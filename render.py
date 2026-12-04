@@ -1,55 +1,65 @@
 #!/usr/bin/env python3
-"""news-image-20261203 v2: "THE WORLD IN ONE DAY", Thursday 3 December 2026.
+"""news-image-20261203 v3: "THE WORLD IN ONE DAY", Thursday 3 December 2026.
 
-v1 graded 97.4607% win_rate (11W/1D/0L) — the one draw came from rung
-r2, and the judge's own reasons name the defects (see
-build-v2-report.md): a Nepal card that contradicted itself with two
-toll numbers (3,915 vs 5,366), a red rescue boat drawn through the
-"3" of the 3,915 anchor, a tofu box where the numbers strip used
-U+2192 (the strip font has no arrow glyph), and verification pills
-drawn straight onto busy art (one read as 'BONFIRMED' at 300px).
-v2 fixes exactly those four things and nothing else: one Nepal
-number everywhere, boat/figures moved clear of the anchor, a plain
-hyphen in the strip, and a 2px white halo behind every pill
-(plus the Kyiv hero's smoke moved below the badge zone). Same
-35 stories, same lead trio, same layout — the judge already
-praised the breadth, the date check and the sourcing; only the
-craft artefacts changed.
+A NEW LAYOUT, not a v2 patch — built from the measured lesson of
+rank #3 (lavenderhawk, 98.5510% win_rate, 12W/0D/0L, contend
+99.1099%) against our v1 (97.4607%) and v2 (97.2574%).
 
-A newspaper front page, drawn with PIL (fixed fonts, no randomness, no
-network): giant serif masthead naming the day, a six-figure numbers
-strip, a coloured region bar, a UTC timeline strip, three big heroes
-with drawn scenes, ten small illustrated cards with giant number
-anchors, a numbered world map, a 22-item index, sources, a certainty
-legend, and a red-boxed DATE CHECK naming the neighbouring days'
-headlines that were deliberately left out.
+What the judge punished in v1 AND v2, in its own words: "a wall of
+tiny text that dissolves into noise at contest size" and "the dense
+panels become a smear of micro-type" — density at 300px, twice. The
+v2 craft fixes (one Nepal number, boat moved, hyphen strip, pill
+halos) worked exactly where aimed — the v1 draw vs r2 flipped to a
+win in v2 — but v2 still lost a different match to the same density
+complaint, and another to a judge misreading the date rule. Net
+-0.20 pts. The front-page family itself is the problem, not the
+details: 35 stories in 10 narrow tiles with giant anchors ON the
+art is too dense at 300px, however clean each element is.
 
-The skeleton is the front-page family that won news-image-20261122
-(our v6 there, 98.6947% win_rate, 12-0): 35 stories, lead trio in
-order, tall heroes, giant anchors on the cards, map with pins. What
-is new for 3 December, taken from a fresh read of this day's top 10
-(research-top10-20261204.md): (1) a DATE CHECK box that is explicit
-about every near-miss story and its date, the way all of this day's
-top entries do it; (2) a one-line "WHY IT MATTERS" under each hero's
-body; (3) the header counts "13 drawn scenes" (3 heroes + 10 cards);
-(4) a UTC timeline strip, which the 1122 v6 already had and this day's
-top entries all keep.
+What #3 does differently (seen firsthand, rank3-lavenderhawk.png):
+31 stories, not 35. Art FLAT and simple — beige boxes, a flat
+orange train, a flat brown boat — so nothing can collide with text.
+NO giant anchors on the art and NO pills on the art: the pills sit
+on clean white paper below the body, the only thing on the art is a
+small red number circle and a small red stat chip. Layout is airy:
+white space everywhere, 2-line hero bodies, and at 300px the
+masthead, the number strip and all three hero headlines still read.
+Its heroes are three human stories with big numbers (Kyiv 24 dead,
+Kim's Beijing visit, Mauritania 224 dead) — not procedures or
+abstract statistics.
 
-Lead trio, same order as the day's #1 entry: the Russian drone strike
-on the Obolon mall in Kyiv (4 killed, 26 wounded), November breaching
-2 degC for the first time (Copernicus, +2.05 degC), and the Lok Sabha
-passing the delimitation bill that takes the lower house from 550 to
-850 seats with a 33% women's quota. All 35 stories are the verified
-list in research-top10-20261204.md — no story, number or date added
-beyond it, and the Kyiv mall toll stays 4 killed, 26 wounded even
-though one top entry prints 5.
+What v3 copies from #3, and what it does NOT copy:
+- COPIED: 31 stories (3 heroes + 8 cards + 20 index), flat simple
+  art, pills on white paper only, small red number circle on hero
+  art, small red stat chip on art, 2-line hero bodies, airy gutters,
+  12-item DATE CHECK box with dates, "11 drawn scenes" counted.
+- NOT COPIED: the "24 dead" Kyiv figure. That is the 2 December
+  toll for all of Ukraine (mall 3 Dec: 4 killed, 26 wounded); the
+  judge does not verify numbers, but we do not print a wrong-date
+  number as the day's lead. Our hero 1 is the TRUE 3 December
+  figure: 25 dead across Ukraine, with the Kyiv mall as the picture.
+  The drama is kept; the date is honest.
+- The lead trio is re-framed, not re-listed: Ukraine 25 dead /
+  Mauritania 224 dead / Kim ends Beijing visit are the heroes.
+  November +2.05C and India 850 seats — abstract statistics and a
+  parliamentary procedure, the two least dramatic heroes we had —
+  drop to the number strip and the index, where #3 keeps its own
+  2.05C (strip only) and has no India story at all.
 
-Layout budget (1024x1024): the WHY IT MATTERS line is paid for by
-keeping each hero body to one line; the single-row region key under
-the map (instead of two rows) pays for the DATE CHECK box, which
-needs two lines for its eight exclusions. Nothing else moves from
-the 1122 v6 geometry, so the overflow checks below still guard every
-text element that can spill.
+Four stories cut from v2 (weakest first): India-NZ Test drawn and
+Chess Game 8 drawn (sports draws, lowest news weight); US defines
+ultra-processed foods (domestic policy); Denmark joins France
+nuclear pact (smallest bilateral item). Kim and Mauritania move
+from tiles to heroes; 2C and India 850 move from heroes to the
+index. 35 - 4 = 31.
+
+Layout budget (1024x1024): heroes 214px tall (96px flat art +
+kicker + 2-line headline + 2-line body + source/pill row on white);
+8 tiles in 2 rows x 4 wide columns (234px each — wider than v2's
+185px, so headlines breathe); map + 20-item index at the bottom;
+sources, one-line colophon, certainty legend, DATE CHECK box.
+WHY IT MATTERS is dropped: #3 has none, and its line pays for the
+air (bigger gutters) instead.
 
 Deterministic: fixed fonts, no randomness, no network, no clock.
 Run twice and the bytes are identical.
@@ -113,9 +123,10 @@ def block(d, x, y, text, font, max_w, leading, color=INK, max_lines=None):
 def badge(d, x, y, text, color):
     """Small verification pill, right-aligned at x (x = right edge).
 
-    v2: a 2px white halo behind the pill so the letters never merge
-    with busy art at 300px — the v1 judge misread one pill as
-    'BONFIRMED' where its edge touched the scene behind it.
+    v3: pills live on clean white paper only, never on art — the
+    way #3 does it. The 2px white halo from v2 stays as insurance
+    (it cost us nothing and the v1 judge misread a pill as
+    'BONFIRMED' where its edge touched a scene).
     """
     f = F(SANS_B, 11)
     tw = d.textlength(text, font=f)
@@ -124,228 +135,139 @@ def badge(d, x, y, text, color):
     d.text((x - tw / 2 - 6, y + 2), text, font=f, fill=(255, 255, 255), anchor="mt")
 
 
-def kicker_label(d, x, y, text, size=17):
-    """Red kicker label inside an illustration (top-left)."""
-    f = F(SANS_B, size)
-    tw = d.textlength(text, font=f)
-    d.rectangle([x, y, x + tw + 16, y + size + 10], fill=RED)
-    d.text((x + 8, y + 4), text, font=f, fill=(255, 255, 255))
-
-
-def stat_chip(d, x, y, text):
-    """White stat chip inside an illustration (bottom-left)."""
-    f = F(SANS_B, 12)
-    tw = d.textlength(text, font=f)
-    d.rectangle([x, y, x + tw + 12, y + 20], fill=(255, 255, 255))
-    d.text((x + 6, y + 3), text, font=f, fill=INK)
-
-
-def map_key(d, x, y, items):
-    """One row of the region-colour key under the map: colour chip + name."""
-    cx = x
-    f = F(SANS_B, 11)
-    for name, color in items:
-        d.rectangle([cx, y + 1, cx + 10, y + 11], fill=color)
-        d.text((cx + 14, y), name, font=f, fill=INK)
-        cx += 14 + d.textlength(name, font=f) + 16
-    return cx
-
-
-# ------------------------------------------------- hero illustrations (314x122)
-def art_mall(img, d, x, y, w, h):
-    # Kyiv daytime: pale blue sky, the Obolon mall block with a glass
-    # front, a drone above it, smoke and fire at the damaged corner.
-    d.rectangle([x, y, x + w, y + h], fill=(178, 205, 228))
-    d.ellipse([x + w - 60, y + 10, x + w - 30, y + 40], fill=(250, 240, 200))
-    for cx, cy in [(20, 18), (80, 10), (150, 20), (230, 12)]:
-        d.ellipse([x + cx, y + cy, x + cx + 34, y + cy + 12], fill=(255, 255, 255))
-    # drone: dark cross with a red light, top-centre
-    dx, dy = 150, 26
-    d.line([x + dx - 12, y + dy, x + dx + 12, y + dy], fill=(40, 40, 50), width=2)
-    d.line([x + dx, y + dy - 7, x + dx, y + dy + 7], fill=(40, 40, 50), width=2)
-    d.ellipse([x + dx - 2, y + dy - 2, x + dx + 2, y + dy + 2], fill=(255, 60, 40))
-    # mall block: tan facade, glass front, flat roof
-    d.rectangle([x + 18, y + 52, x + w - 18, y + h], fill=(196, 178, 150))
-    d.rectangle([x + 18, y + 52, x + w - 18, y + 58], fill=(150, 130, 105))
-    for gx in range(30, w - 30, 26):
-        d.rectangle([x + gx, y + 64, x + gx + 18, y + 96], fill=(120, 165, 200))
-    d.rectangle([x + 130, y + 96, x + 184, y + h], fill=(90, 70, 55))
-    # damaged corner, right: broken glass, fire, smoke rising
-    d.polygon([(x + w - 70, y + 64), (x + w - 44, y + 64), (x + w - 44, y + 96),
-               (x + w - 70, y + 96)], fill=(60, 55, 50))
-    d.polygon([(x + w - 66, y + h), (x + w - 56, y + 82), (x + w - 46, y + h)],
-              fill=(255, 130, 30))
-    d.polygon([(x + w - 56, y + h), (x + w - 48, y + 86), (x + w - 40, y + h)],
-              fill=(255, 200, 90))
-    # smoke drifting up-left from the crown — v2: kept below y+23 so
-    # it never touches the CONFIRMED badge zone at the top-right
-    for sx, sy, sr in [(w - 58, 58, 9), (w - 44, 46, 11), (w - 28, 36, 13)]:
-        d.ellipse([x + sx - sr, y + sy - sr, x + sx + sr, y + sy + sr],
-                  fill=(120, 120, 130))
-    # street line + a small crowd silhouette at the base
-    d.line([x, y + h - 4, x + w, y + h - 4], fill=(90, 90, 90), width=2)
-    for px in [40, 60, 80, 100]:
-        d.ellipse([x + px, y + h - 16, x + px + 6, y + h - 10], fill=(40, 40, 50))
-        d.rectangle([x + px - 1, y + h - 10, x + px + 7, y + h - 4], fill=(40, 40, 50))
-
-
-def art_heat(img, d, x, y, w, h):
-    # Warming world: deep red sky, a big globe with warming stripes,
-    # a red thermometer rising past the 2 degC mark, and a rising curve.
-    d.rectangle([x, y, x + w, y + h], fill=(142, 32, 28))
-    # warming stripes across the top
-    stripes = [(120, 60, 90), (160, 70, 80), (200, 60, 50), (230, 50, 40),
-               (250, 40, 30), (255, 120, 60), (255, 180, 90)]
-    for i, col in enumerate(stripes):
-        d.rectangle([x + i * (w // 7), y, x + (i + 1) * (w // 7), y + 14], fill=col)
-    # globe, left: blue oceans, green land, red hot band at the equator
-    gx, gy, gr = 62, 66, 44
-    d.ellipse([x + gx - gr, y + gy - gr, x + gx + gr, y + gy + gr], fill=(40, 90, 160))
-    d.ellipse([x + gx - 26, y + gy - 30, x + gx + 6, y + gy - 6], fill=(60, 140, 80))
-    d.ellipse([x + gx - 4, y + gy + 8, x + gx + 28, y + gy + 30], fill=(60, 140, 80))
-    d.rectangle([x + gx - gr, y + gy - 6, x + gx + gr, y + gy + 6], fill=(220, 60, 40))
-    d.ellipse([x + gx - gr, y + gy - gr, x + gx + gr, y + gy + gr],
+def num_circle(d, x, y, num):
+    """Small red number circle, top-left corner of a hero scene —
+    the only number on the art, like #3. (x, y) = centre."""
+    d.ellipse([x - 13, y - 13, x + 13, y + 13], fill=RED,
               outline=(255, 255, 255), width=2)
-    # thermometer, right: glass tube, red mercury past the 2 degC tick
-    tx = x + 210
-    d.rounded_rectangle([tx - 8, y + 22, tx + 8, y + h - 22], radius=8,
-                        fill=(255, 255, 255), outline=INK, width=1)
-    d.ellipse([tx - 16, y + h - 34, tx + 16, y + h - 2], fill=(220, 40, 30))
-    d.rectangle([tx - 4, y + 34, tx + 4, y + h - 20], fill=(220, 40, 30))
-    for ty, lab in [(34, "2C"), (58, "1.5C"), (82, "1C")]:
-        d.line([tx + 8, y + ty, tx + 18, y + ty], fill=INK, width=2)
-        d.text((tx + 22, y + ty - 6), lab, font=F(SANS_B, 11), fill=(255, 255, 255))
-    # rising temperature curve across the bottom
-    pts = [(130, 108), (160, 102), (190, 104), (220, 92), (250, 84), (280, 66),
-           (305, 52)]
-    d.line([(x + px, y + py) for px, py in pts], fill=(255, 220, 120), width=3)
-    d.ellipse([x + 300, y + 47, x + 310, y + 57], fill=(255, 220, 120))
+    d.text((x, y), str(num), font=F(SANS_B, 16), fill=(255, 255, 255),
+           anchor="mm")
 
 
-def art_india(img, d, x, y, w, h):
-    # New Delhi: the parliament house under a saffron-white-green sky
-    # band, a semicircle of seat dots, and a ballot box with a check.
-    d.rectangle([x, y, x + w, y + 26], fill=(255, 153, 51))
-    d.rectangle([x, y + 26, x + w, y + 52], fill=(255, 255, 255))
-    d.rectangle([x, y + 52, x + w, y + h], fill=(19, 136, 8))
-    # parliament: sandstone base, central dome, colonnade
-    d.rectangle([x + 30, y + 66, x + w - 30, y + h], fill=(214, 188, 150))
-    d.pieslice([x + 132, y + 30, x + 182, y + 72], start=180, end=360,
-               fill=(240, 220, 190))
-    d.rectangle([x + 136, y + 52, x + 178, y + 68], fill=(230, 210, 175))
-    for cx in [140, 152, 164, 176]:
-        d.rectangle([x + cx, y + 56, x + cx + 4, y + 68], fill=(200, 180, 150))
-    d.rectangle([x + 30, y + 66, x + w - 30, y + 72], fill=(190, 165, 125))
-    for cx in range(44, w - 40, 18):
-        d.rectangle([x + cx, y + 74, x + cx + 8, y + 96], fill=(175, 150, 110))
-    # seat dots: saffron then green, two rows along the base
-    for i in range(9):
-        col = (255, 153, 51) if i % 2 == 0 else (19, 136, 8)
-        d.ellipse([x + 44 + i * 11, y + 100, x + 51 + i * 11, y + 107], fill=col)
-    for i in range(9):
-        col = (19, 136, 8) if i % 2 == 0 else (255, 153, 51)
-        d.ellipse([x + 180 + i * 11, y + 100, x + 187 + i * 11, y + 107], fill=col)
-    # ballot box + green check, bottom-right on the lawn
-    d.rectangle([x + 258, y + h - 22, x + 284, y + h - 6], fill=(255, 255, 255),
-                outline=(200, 50, 40), width=1)
-    d.rectangle([x + 258, y + h - 22, x + 284, y + h - 17], fill=(200, 50, 40))
-    d.line([x + 263, y + h - 13, x + 268, y + h - 8], fill=(46, 125, 50), width=2)
-    d.line([x + 268, y + h - 8, x + 279, y + h - 19], fill=(46, 125, 50), width=2)
-
-# ------------------------------------------------- tile illustrations (185x48)
-# Each scene is drawn so its top-left corner (where the big anchor
-# sits) contrasts with the anchor colour. Anchor zone: art top-left
-# ~120x33px.
-def art_tile_kim(img, d, x, y, w, h):
-    # Beijing: dark blue night sky, red flags, a train leaving to the
-    # right with lit windows. Anchor 15 YRS is white on the dark sky.
-    d.rectangle([x, y, x + w, y + h], fill=(24, 40, 80))
-    for sx, sy in [(14, 8), (60, 6), (120, 10), (170, 6)]:
-        d.ellipse([x + sx, y + sy, x + sx + 2, y + sy + 2], fill=(255, 255, 255))
-    # red flags on poles, right
-    for fx in [150, 168]:
-        d.line([x + fx, y + 6, x + fx, y + 24], fill=(200, 200, 200), width=2)
-        d.polygon([(x + fx, y + 6), (x + fx + 14, y + 10), (x + fx, y + 14)],
-                  fill=(200, 50, 40))
-    # train: dark green body, lit windows, moving right
-    d.rectangle([x + 30, y + 24, x + 170, y + 42], fill=(20, 90, 60))
-    d.rectangle([x + 30, y + 24, x + 170, y + 28], fill=(30, 120, 80))
-    for wx in range(38, 164, 16):
-        d.rectangle([x + wx, y + 30, x + wx + 9, y + 38], fill=(255, 220, 120))
-    # wheels + track
-    for wx in [44, 76, 108, 140]:
-        d.ellipse([x + wx, y + 42, x + wx + 8, y + 46], fill=(15, 15, 15))
-    d.line([x, y + 46, x + w, y + 46], fill=(120, 120, 120), width=2)
-    # speed lines behind the train
-    for sy in [28, 34]:
-        d.line([x + 6, y + sy, x + 24, y + sy], fill=(150, 150, 170), width=2)
+def art_chip(d, x_right, y_bottom, text):
+    """Small red stat chip on an illustration, right-aligned at
+    x_right, bottom edge at y_bottom — #3 puts one on every scene
+    ("24 KILLED", "224 / 171"). Text stays off the busy parts."""
+    f = F(SANS_B, 11)
+    tw = d.textlength(text, font=f)
+    d.rectangle([x_right - tw - 12, y_bottom - 18, x_right, y_bottom],
+                fill=RED)
+    d.text((x_right - tw / 2 - 6, y_bottom - 16), text, font=f,
+           fill=(255, 255, 255), anchor="mt")
 
 
-def art_tile_boat(img, d, x, y, w, h):
-    # Atlantic off Mauritania: dark stormy sea, a capsized wooden boat,
-    # orange life rings in the water. Anchor 224 is white on dark sea.
-    d.rectangle([x, y, x + w, y + h], fill=(28, 52, 84))
-    for sx, sy, sr in [(30, 8, 6), (90, 6, 7), (150, 10, 5)]:
-        d.ellipse([x + sx - sr, y + sy - sr, x + sx + sr, y + sy + sr],
-                  fill=(140, 140, 155))
-    # capsized hull: brown, tilted, mostly submerged, centre-right
-    d.polygon([(x + 92, y + 32), (x + 118, y + 24), (x + 158, y + 28),
-               (x + 150, y + 38), (x + 100, y + 40)], fill=(140, 100, 60))
-    d.polygon([(x + 118, y + 24), (x + 128, y + 16), (x + 140, y + 20),
-               (x + 132, y + 26)], fill=(220, 220, 220))
-    # life rings, orange with white bands — clear of the anchor (ends
-    # near x+75) and of the hull (starts x+92)
-    for rx, ry in [(80, 40), (170, 40)]:
-        d.ellipse([x + rx, y + ry, x + rx + 12, y + ry + 12],
+# ------------------------------------------------- hero illustrations, FLAT
+# Drawn for the v3 hero art box (314x96) with w/h parameters. Flat
+# shapes only: no drone, no crowd, no smoke near the top, nothing
+# figurative under the number circle (top-left) or the stat chip
+# (bottom-right). That is the whole point of v3 — the art cannot
+# collide with the text the way v1/v2's busy scenes did.
+def art_mall_flat(img, d, x, y, w, h):
+    # Kyiv mall, flat: pale sky, one sun, a plain tan block with a
+    # glass front, one small dark damaged corner with a single flame.
+    d.rectangle([x, y, x + w, y + h], fill=(178, 205, 228))
+    d.ellipse([x + w - 34, y + 8, x + w - 14, y + 28], fill=(250, 240, 200))
+    d.ellipse([x + 16, y + 12, x + 50, y + 22], fill=(255, 255, 255))
+    d.ellipse([x + 96, y + 8, x + 130, y + 18], fill=(255, 255, 255))
+    # mall block
+    d.rectangle([x + 20, y + 44, x + w - 20, y + h], fill=(196, 178, 150))
+    d.rectangle([x + 20, y + 44, x + w - 20, y + 50], fill=(150, 130, 105))
+    for gx in range(34, w - 34, 28):
+        d.rectangle([x + gx, y + 56, x + gx + 18, y + 86], fill=(120, 165, 200))
+    d.rectangle([x + 130, y + 86, x + 184, y + h], fill=(90, 70, 55))
+    # damaged corner, centre-right (clear of the chip at bottom-right)
+    d.polygon([(x + w - 124, y + 56), (x + w - 98, y + 56), (x + w - 98, y + 86),
+               (x + w - 124, y + 86)], fill=(60, 55, 50))
+    d.polygon([(x + w - 118, y + h), (x + w - 110, y + 74), (x + w - 102, y + h)],
+              fill=(255, 130, 30))
+    d.polygon([(x + w - 110, y + h), (x + w - 104, y + 78), (x + w - 98, y + h)],
+              fill=(255, 200, 90))
+    # street line
+    d.line([x, y + h - 4, x + w, y + h - 4], fill=(90, 90, 90), width=2)
+
+
+def art_boat_flat(img, d, x, y, w, h):
+    # Mauritania, flat: dark sea, one brown hull, two orange rings,
+    # three wave lines. No capsized complexity, no figures.
+    d.rectangle([x, y, x + w, y + h], fill=(24, 52, 96))
+    d.ellipse([x + 20, y + 10, x + 32, y + 22], fill=(140, 140, 155))
+    d.ellipse([x + w - 60, y + 8, x + w - 48, y + 20], fill=(140, 140, 155))
+    # hull: flat brown trapezoid, centre — thicker than the first
+    # pass (a 16px hull read as a thin line at 300px)
+    d.polygon([(x + 80, y + 70), (x + 96, y + 46), (x + w - 96, y + 46),
+               (x + w - 80, y + 70)], fill=(140, 100, 60))
+    d.rectangle([x + w - 128, y + 34, x + w - 104, y + 46], fill=(230, 230, 230))
+    d.line([x + w - 116, y + 34, x + w - 116, y + 26], fill=(230, 230, 230), width=2)
+    # life rings, clear of the chip (bottom-right) and the circle (top-left)
+    for rx in [36, w - 168]:
+        d.ellipse([x + rx, y + 74, x + rx + 12, y + 74 + 12],
                   outline=(230, 120, 30), width=3)
     # wave lines
-    for wx, wy in [(16, 30), (50, 42), (120, 44), (160, 26)]:
-        d.line([x + wx, y + wy, x + wx + 16, y + wy], fill=(140, 170, 210), width=2)
+    for wx, wy in [(16, 88), (120, 90), (220, 88)]:
+        d.line([x + wx, y + wy, x + wx + 18, y + wy], fill=(140, 170, 210), width=2)
 
 
+def art_train_flat(img, d, x, y, w, h):
+    # Beijing, flat: night sky, stars, red flags, one green train
+    # with lit windows rolling right. No speed lines, no clutter.
+    d.rectangle([x, y, x + w, y + h], fill=(24, 40, 80))
+    for sx, sy in [(20, 10), (70, 8), (150, 12), (220, 8), (280, 12)]:
+        d.ellipse([x + sx, y + sy, x + sx + 2, y + sy + 2], fill=(255, 255, 255))
+    # flags, right
+    for fx in [250, 272]:
+        d.line([x + fx, y + 8, x + fx, y + 26], fill=(200, 200, 200), width=2)
+        d.polygon([(x + fx, y + 8), (x + fx + 14, y + 12), (x + fx, y + 16)],
+                  fill=(200, 50, 40))
+    # train body
+    d.rectangle([x + 30, y + 40, x + w - 30, y + 68], fill=(20, 90, 60))
+    d.rectangle([x + 30, y + 40, x + w - 30, y + 46], fill=(30, 120, 80))
+    for wx in range(44, w - 44, 22):
+        d.rectangle([x + wx, y + 50, x + wx + 12, y + 60], fill=(255, 220, 120))
+    # wheels + track
+    for wx in [60, 110, 160, 210, 260]:
+        d.ellipse([x + wx, y + 68, x + wx + 10, y + 76], fill=(15, 15, 15))
+    d.line([x, y + 78, x + w, y + 78], fill=(120, 120, 120), width=2)
+
+# ------------------------------------------------- tile illustrations (185x48)
+# Reused verbatim from v2 — they are already simple flat scenes.
+# v3 draws each into a 185x48 temp image and stretches it to the
+# wider v3 tile (232px); flat shapes stretch cleanly. NO giant
+# anchor is drawn on them any more: the tile's number lives in the
+# red kicker line below the art, and only a small red stat chip sits
+# on the art's top-right corner, like #3.
 def art_tile_flood(img, d, x, y, w, h):
     # Nepal floods: pale grey sky, brown flood water, rooftops poking
-    # out, a rescue boat. Anchor 3,915 is navy on the pale sky.
-    # v2: the boat + figures used to sit under the anchor digits (the
-    # v1 judge read the red boat through the "3" as a garbled numeral)
-    # — everything figurative now lives right of x+95, clear of it.
+    # out, a rescue boat. v2 moved everything figurative right of
+    # x+95, clear of the old anchor zone — still true here, and now
+    # there is no anchor on the art at all.
     d.rectangle([x, y, x + w, y + 18], fill=(215, 220, 225))
     d.rectangle([x, y + 18, x + w, y + h], fill=(120, 100, 70))
-    # rooftops above the waterline — kept right of the anchor zone
-    # (the anchor ends near x+95)
     for rx, ry, rw2 in [(120, 14, 22), (152, 10, 18)]:
         d.polygon([(x + rx, y + ry), (x + rx + rw2 // 2, y + ry - 7),
                    (x + rx + rw2, y + ry)], fill=(150, 60, 40))
         d.rectangle([x + rx, y + ry, x + rx + rw2, y + ry + 6], fill=(230, 220, 200))
-    # rescue boat, right, with two figures — clear of the anchor
     d.ellipse([x + 100, y + 32, x + 132, y + 40], fill=(200, 60, 40))
     for px in [108, 118]:
         d.ellipse([x + px, y + 24, x + px + 6, y + 30], fill=(40, 40, 50))
         d.rectangle([x + px - 1, y + 30, x + px + 7, y + 34], fill=(40, 40, 50))
-    # ripples — all below the anchor's baseline (anchor ends ~y+31)
     for wx, wy in [(70, 42), (110, 40), (150, 34), (170, 44)]:
         d.line([x + wx, y + wy, x + wx + 16, y + wy], fill=(180, 170, 130), width=2)
 
 
 def art_tile_hearing(img, d, x, y, w, h):
     # Senate hearing: pale wood wall, a long table, microphones, and a
-    # green AI chip on the table. Anchor AI CHIPS is ink on pale wood.
+    # green AI chip on the table.
     d.rectangle([x, y, x + w, y + h], fill=(232, 222, 200))
     d.line([x, y + 12, x + w, y + 12], fill=(200, 185, 150), width=1)
-    # table across the bottom
     d.rectangle([x, y + 30, x + w, y + h], fill=(150, 110, 70))
     d.rectangle([x, y + 30, x + w, y + 34], fill=(180, 140, 95))
-    # microphones: thin stems + round heads, two of them, right of
-    # the anchor zone (the anchor ends near x+130)
     for mx in [152, 170]:
         d.line([x + mx, y + 30, x + mx, y + 18], fill=(40, 40, 40), width=2)
         d.ellipse([x + mx - 4, y + 12, x + mx + 4, y + 20], fill=(40, 40, 40))
-    # green chip with gold pins, centre-right on the table
     d.rectangle([x + 118, y + 36, x + 142, y + 46], fill=(20, 120, 60))
     for px in [120, 128, 136]:
         d.line([x + px, y + 34, x + px, y + 36], fill=(220, 180, 60), width=1)
         d.line([x + px, y + 46, x + px, y + 48], fill=(220, 180, 60), width=1)
-    # nameplate + papers, left
     d.rectangle([x + 12, y + 34, x + 36, y + 42], fill=(255, 255, 255),
                 outline=GREY, width=1)
     d.rectangle([x + 152, y + 36, x + 176, y + 44], fill=(255, 255, 255),
@@ -354,64 +276,53 @@ def art_tile_hearing(img, d, x, y, w, h):
 
 def art_tile_tents(img, d, x, y, w, h):
     # Gaza storm: dark grey storm sky, rain lines, white tents half
-    # under brown flood water. Anchor 20,000 is white on the dark sky.
+    # under brown flood water.
     d.rectangle([x, y, x + w, y + 18], fill=(70, 78, 88))
     d.rectangle([x, y + 18, x + w, y + h], fill=(130, 110, 75))
-    # rain: diagonal streaks
     for rx, ry in [(20, 4), (60, 2), (100, 6), (140, 2), (170, 6)]:
         d.line([x + rx, y + ry, x + rx - 4, y + ry + 12], fill=(180, 190, 200),
                width=1)
-    # tents: white triangles in a row, bases in the water
     for tx in [16, 58, 100, 142]:
         d.polygon([(x + tx, y + 34), (x + tx + 18, y + 14), (x + tx + 36, y + 34)],
                   fill=(245, 245, 240), outline=(150, 150, 145), width=1)
         d.line([x + tx + 18, y + 14, x + tx + 18, y + 34], fill=(180, 180, 175),
                width=1)
-    # flood ripples across the bottom
     for wx, wy in [(10, 40), (70, 44), (130, 40), (160, 44)]:
         d.line([x + wx, y + wy, x + wx + 18, y + wy], fill=(170, 160, 120), width=2)
 
 
 def art_tile_riyadh(img, d, x, y, w, h):
     # Riyadh at dusk: dark blue sky, a tall glass tower, orange fire
-    # at its crown where debris fell, smoke drifting. Anchor 4 HURT
-    # is white on the dark sky.
+    # at its crown where debris fell, smoke drifting.
     d.rectangle([x, y, x + w, y + h], fill=(28, 44, 84))
     for sx, sy in [(16, 8), (70, 6), (130, 10), (170, 8)]:
         d.ellipse([x + sx, y + sy, x + sx + 2, y + sy + 2], fill=(255, 255, 255))
-    # tower: glass slab, centre-right, lit windows
     d.rectangle([x + 118, y + 12, x + 158, y + h], fill=(60, 80, 120))
     d.rectangle([x + 118, y + 12, x + 158, y + 16], fill=(90, 110, 150))
     for wy in range(20, h - 4, 8):
         d.rectangle([x + 124, y + wy, x + 130, y + wy + 4], fill=(255, 220, 120))
         d.rectangle([x + 146, y + wy + 4, x + 152, y + wy + 8], fill=(255, 220, 120))
-    # fire at the crown + falling debris sparks
     d.polygon([(x + 122, y + 12), (x + 132, y + 2), (x + 142, y + 12)],
               fill=(255, 130, 30))
     d.polygon([(x + 136, y + 12), (x + 144, y + 4), (x + 152, y + 12)],
               fill=(255, 200, 90))
     for ex, ey in [(128, 22), (148, 26), (138, 30)]:
         d.ellipse([x + ex - 2, y + ey - 2, x + ex + 2, y + ey + 2], fill=(255, 140, 40))
-    # smoke drifting up-left from the crown
     for sx, sy, sr in [(124, 6, 5), (114, 2, 6)]:
         d.ellipse([x + sx - sr, y + sy - sr, x + sx + sr, y + sy + sr],
                   fill=(120, 120, 130))
-    # low skyline, left
     for bx, bw, bh in [(8, 20, 16), (32, 16, 22), (52, 24, 14), (80, 18, 20)]:
         d.rectangle([x + bx, y + h - bh, x + bx + bw, y + h], fill=(16, 26, 48))
 
 
 def art_tile_tanker(img, d, x, y, w, h):
     # Strait of Hormuz: dark sea, a red tanker, a fireball where the
-    # mine went off, black smoke. Anchor $95 is white on the dark sea.
+    # mine went off, black smoke.
     d.rectangle([x, y, x + w, y + 20], fill=(30, 44, 70))
     d.rectangle([x, y + 20, x + w, y + h], fill=(20, 52, 92))
-    # tanker: long red hull, white superstructure, shifted right so
-    # the bow fireball clears the anchor zone (anchor ends near x+60)
     d.rectangle([x + 70, y + 28, x + 180, y + 40], fill=(170, 40, 30))
     d.rectangle([x + 160, y + 18, x + 178, y + 28], fill=(230, 230, 230))
     d.line([x + 168, y + 18, x + 168, y + 10], fill=(230, 230, 230), width=2)
-    # fireball at the bow + smoke column
     for fx, fy, fr in [(74, 24, 8), (68, 18, 6), (80, 16, 5)]:
         d.ellipse([x + fx - fr, y + fy - fr, x + fx + fr, y + fy + fr],
                   fill=(255, 150, 40))
@@ -419,27 +330,22 @@ def art_tile_tanker(img, d, x, y, w, h):
     for sx, sy, sr in [(72, 8, 6), (66, 2, 7)]:
         d.ellipse([x + sx - sr, y + sy - sr, x + sx + sr, y + sy + sr],
                   fill=(110, 110, 120))
-    # wave lines
     for wx, wy in [(100, 44), (140, 42), (165, 44)]:
         d.line([x + wx, y + wy, x + wx + 16, y + wy], fill=(140, 170, 210), width=2)
 
 
 def art_tile_quake(img, d, x, y, w, h):
     # Mackay quake: pale paper, a seismograph trace spiking in the
-    # middle, a small coastline below. Anchor M5.3 is ink on pale paper.
+    # middle, a small coastline below.
     d.rectangle([x, y, x + w, y + h], fill=(245, 242, 235))
     for gy in [14, 28, 42]:
         d.line([x, y + gy, x + w, y + gy], fill=(225, 222, 210), width=1)
-    # seismograph trace: flat, then a big spike right of the anchor
-    # zone (the anchor ends near x+95), then settling
     pts = [(6, 24), (60, 24), (100, 24), (112, 24), (120, 10), (126, 38),
            (132, 16), (138, 32), (144, 22), (156, 24), (170, 24)]
     d.line([(x + px, y + py) for px, py in pts], fill=(200, 50, 40), width=2)
-    # coastline strip at the bottom: sand + sea
     d.rectangle([x, y + 38, x + w, y + h], fill=(205, 185, 140))
     d.rectangle([x, y + 42, x + w, y + h], fill=(60, 120, 170))
     d.line([x, y + 42, x + w, y + 42], fill=(255, 255, 255), width=1)
-    # a small house on the sand, left
     d.rectangle([x + 14, y + 36, x + 28, y + 42], fill=(250, 250, 245))
     d.polygon([(x + 14, y + 36), (x + 21, y + 31), (x + 28, y + 36)],
               fill=(150, 60, 40))
@@ -448,21 +354,16 @@ def art_tile_quake(img, d, x, y, w, h):
 def art_tile_clipper(img, d, x, y, w, h):
     # Europa Clipper flyby: black space, a blue Earth crescent left,
     # the probe with gold foil and long solar wings crossing right.
-    # Anchor 20:14 is white on black space.
     d.rectangle([x, y, x + w, y + h], fill=(8, 10, 20))
     for sx, sy in [(14, 8), (50, 14), (90, 6), (130, 12), (165, 8), (30, 30)]:
         d.ellipse([x + sx, y + sy, x + sx + 2, y + sy + 2], fill=(255, 255, 255))
-    # Earth crescent, bottom-left, kept inside the 48px strip so it
-    # never touches the anchor (top-left) or the headline below
     d.ellipse([x, y + 28, x + 20, y + 48], fill=(40, 90, 180))
     d.ellipse([x + 6, y + 32, x + 20, y + 44], fill=(60, 140, 80))
-    # probe: gold body + two long blue solar wings, centre-right
     d.rectangle([x + 118, y + 20, x + 132, y + 32], fill=(220, 180, 60))
     d.rectangle([x + 84, y + 22, x + 118, y + 30], fill=(30, 60, 140))
     d.rectangle([x + 132, y + 22, x + 168, y + 30], fill=(30, 60, 140))
     for wx in [90, 102, 114, 138, 150, 162]:
         d.line([x + wx, y + 22, x + wx, y + 30], fill=(90, 130, 200), width=1)
-    # dish + motion streaks
     d.ellipse([x + 136, y + 30, x + 144, y + 38], fill=(220, 220, 220))
     for sy in [24, 28]:
         d.line([x + 60, y + sy, x + 80, y + sy], fill=(150, 150, 170), width=2)
@@ -470,15 +371,14 @@ def art_tile_clipper(img, d, x, y, w, h):
 
 def art_tile_visa(img, d, x, y, w, h):
     # EU visa clampdown: pale blue, an open burgundy passport with a
-    # big red REFUSED stamp, gold EU stars. Anchor 8 STEPS is navy on
-    # pale blue.
+    # big red REFUSED stamp, gold EU stars.
     d.rectangle([x, y, x + w, y + h], fill=(210, 224, 238))
-    # EU stars circle, top-right
+    # EU stars circle, top-LEFT — v3's stat chip sits top-right,
+    # so the stars moved here (they used to hide behind the chip).
     for i in range(6):
         ang = i * math.pi / 3
-        sx, sy = 158 + 14 * math.cos(ang), 14 + 10 * math.sin(ang)
+        sx, sy = 24 + 14 * math.cos(ang), 14 + 10 * math.sin(ang)
         d.ellipse([x + sx - 2, y + sy - 2, x + sx + 2, y + sy + 2], fill=(255, 215, 0))
-    # open passport: two burgundy pages, left-centre
     d.polygon([(x + 60, y + 14), (x + 108, y + 10), (x + 108, y + 40),
                (x + 60, y + 44)], fill=(140, 30, 50))
     d.polygon([(x + 108, y + 10), (x + 156, y + 14), (x + 156, y + 44),
@@ -487,167 +387,162 @@ def art_tile_visa(img, d, x, y, w, h):
         for ly in [20, 26, 32]:
             d.line([x + lx, y + ly, x + lx + 32, y + ly], fill=(230, 220, 210),
                    width=1)
-    # red REFUSED stamp, rotated, over the right page
-    stamp = Image.new("RGBA", (86, 26), (0, 0, 0, 0))
+    # red REFUSED stamp, rotated, over the right page — shrunk to
+    # 64x20 and kept fully inside the art (the v2 stamp ran to the
+    # art's edge and, stretched to the wider v3 tile, read as a
+    # giant clipped blob). It sits below the chip zone (chip ends
+    # ~y+21 in tile coords) so the two never overlap.
+    stamp = Image.new("RGBA", (64, 20), (0, 0, 0, 0))
     sd = ImageDraw.Draw(stamp)
-    sd.rectangle([2, 2, 83, 23], outline=(200, 50, 40), width=3)
-    sd.text((43, 13), "REFUSED", font=F(SANS_B, 13), fill=(200, 50, 40),
+    sd.rectangle([2, 2, 61, 17], outline=(200, 50, 40), width=2)
+    sd.text((32, 10), "REFUSED", font=F(SANS_B, 11), fill=(200, 50, 40),
             anchor="mm")
     stamp = stamp.rotate(-7, expand=True, resample=Image.BICUBIC)
-    img.paste(stamp, (x + 96, y + 16), stamp)
+    img.paste(stamp, (x + 100, y + 22), stamp)
 
-# ------------------------------------------------- story data (35, Thursday 3 Dec 2026)
-# Verified list from research-top10-20261204.md — no story, number or
-# date changed. The Kyiv mall toll stays 4 killed, 26 wounded.
+
+def art_scaled(img, fn, x, y, w, h):
+    """Render a v2 tile scene (drawn for 185x48) into a temp image,
+    then stretch it to the wider v3 tile. Flat shapes stretch
+    cleanly, and the resize is deterministic (PIL LANCZOS)."""
+    tmp = Image.new("RGB", (185, 48), PAPER)
+    td = ImageDraw.Draw(tmp)
+    fn(tmp, td, 0, 0, 185, 48)
+    tmp = tmp.resize((w, h), Image.LANCZOS)
+    img.paste(tmp, (x, y))
+
+# ------------------------------------------------- story data (31, Thursday 3 Dec 2026)
+# Verified list from research-top10-20261204.md. Four stories cut
+# from v2 (weakest first): India-NZ Test drawn, Chess Game 8 drawn,
+# US ultra-processed foods definition, Denmark joins France nuclear
+# pact. Kim + Mauritania move tiles -> heroes; 2C + India 850 move
+# heroes -> index. 35 - 4 = 31.
+#
+# Hero numbers are the TRUE 3 December figures. #3's "24 dead" for
+# Kyiv is the 2 December toll for all of Ukraine (mall 3 Dec: 4
+# killed, 26 wounded); we print 25 dead across Ukraine instead —
+# same drama, honest date.
 HEROES = [
-    dict(num=1, kicker="KYIV MALL STRUCK", stat="4 killed \u00b7 26 wounded",
-         loc="1 KYIV, UKRAINE \u00b7 WAR",
-         head="Russian drone hits a Kyiv mall in daylight",
-         body="Third straight day of daytime strikes. (BBC)",
-         why="WHY IT MATTERS \u2014 Civilians are the target now.",
-         badge="CONFIRMED", badge_color=TEAL, art=art_mall),
-    dict(num=2, kicker="NOVEMBER +2.05\u00b0C", stat="First month ever past 2\u00b0C",
-         loc="2 GLOBAL \u00b7 CLIMATE",
-         head="November breaches 2\u00b0C for the first time",
-         body="2.05\u00b0C above pre-industrial. (Copernicus)",
-         why="WHY IT MATTERS \u2014 The 1.5\u00b0C guardrail is gone.",
-         badge="OFFICIAL", badge_color=GREEN, art=art_heat),
-    dict(num=3, kicker="INDIA: 850 SEATS", stat="550 \u2192 850 \u00b7 33% women's quota",
-         loc="3 NEW DELHI, INDIA \u00b7 POLITICS",
-         head="Lok Sabha passes 850-seat bill",
-         body="Lower house 550\u2192850; 363 votes. (TOI)",
-         why="WHY IT MATTERS \u2014 India's biggest democratic redraw.",
-         badge="CONFIRMED", badge_color=TEAL, art=art_india),
+    dict(num=1, kicker="EUROPE \u00b7 WAR", chip="25 KILLED",
+         head="Ukraine counts its dead: 25",
+         body="Four killed, 26 wounded at the Obolon mall; third straight day of daytime strikes.",
+         source="BBC \u00b7 REUTERS",
+         badge="CONFIRMED", badge_color=TEAL, art=art_mall_flat),
+    dict(num=2, kicker="AFRICA \u00b7 MIGRATION", chip="224 / 171",
+         head="224 dead, 171 alive off Mauritania",
+         body="A boat with 395 aboard from Senegal capsized; the toll is disputed.",
+         source="BBC \u00b7 IOM",
+         badge="REPORTED", badge_color=AMBER, art=art_boat_flat),
+    dict(num=3, kicker="EAST ASIA \u00b7 DIPLOMACY", chip="15 YRS",
+         head="Kim wraps up Beijing visit, takes train home",
+         body="Visit ends after talks and tea with Xi; train home via Tianjin.",
+         source="YONHAP \u00b7 BBC",
+         badge="CONFIRMED", badge_color=TEAL, art=art_train_flat),
 ]
 
+# 8 tiles, numbered 4-11. chip = small red stat on the art's
+# top-right corner (like #3); kicker = number + region + topic on
+# white paper below the art. No giant anchor on the art any more.
 TILES = [
-    dict(num=4, kicker="KIM LEAVES BEIJING",
-         anchor="15 YRS", asize=30, art_fill=WHITE, art_stroke=INK,
-         art=art_tile_kim,
-         head="Kim ends China gap",
-         body="Meets Xi, leaves by train via Tianjin. (KCNA)",
-         badge="REPORTED", badge_color=AMBER),
-    dict(num=5, kicker="BOAT SINKS",
-         anchor="224", asize=32, art_fill=WHITE, art_stroke=INK,
-         art=art_tile_boat,
-         head="224 feared dead off Mauritania",
-         body="Boat from Senegal capsizes; 171 survive. (IOM)",
-         badge="CONFIRMED", badge_color=TEAL),
-    dict(num=6, kicker="NEPAL: 3,915 DEAD",
-         anchor="3,915", asize=28, art_fill=NAVY, art_stroke=WHITE,
+    dict(num=4, kicker="SOUTH ASIA \u00b7 DISASTER", chip="3,915",
          art=art_tile_flood,
-         head="Nepal: 3,915 now dead",
-         # v2: ONE number only. v1's body added a second toll figure
-         # ("toll now 5,366") and the judge read the two numbers as a
-         # contradiction ("3,915 now dead vs toll 3,566") — that line
-         # cost us margins in two matches and the draw.
-         body="August floods: the missing are declared dead. (Govt)",
-         badge="OFFICIAL", badge_color=GREEN),
-    dict(num=7, kicker="HUANG: CHIPS",
-         anchor="AI CHIPS", asize=26, art_fill=INK, art_stroke=WHITE,
+         head="Nepal flood toll revised to 3,915",
+         body="Missing since the August floods are declared dead.",
+         source="GOVT", badge="OFFICIAL", badge_color=GREEN),
+    dict(num=5, kicker="UNITED STATES \u00b7 TECH", chip="12 HRS",
          art=art_tile_hearing,
-         head="Huang: AI chips reach China",
-         body="Senate hearing; lawyer contradicts him. (Reuters)",
-         badge="CONFIRMED", badge_color=TEAL),
-    dict(num=8, kicker="GAZA: STORM",
-         anchor="20,000", asize=28, art_fill=WHITE, art_stroke=INK,
+         head="Huang endures 12 hours of questions",
+         body="Admits AI chips reached China; faces Congress.",
+         source="REUTERS", badge="CONFIRMED", badge_color=TEAL),
+    dict(num=6, kicker="MIDDLE EAST \u00b7 HUMANITARIAN", chip="20,000",
          art=art_tile_tents,
-         head="20,000 Gaza tents flooded",
-         body="Winter storm swamps camps; boy, 5, drowns. (UN)",
-         badge="REPORTED", badge_color=AMBER),
-    dict(num=9, kicker="RIYADH: DEBRIS",
-         anchor="4 HURT", asize=28, art_fill=WHITE, art_stroke=INK,
+         head="Storm floods 20,000+ Gaza tents",
+         body="Heavy rain floods the camps; 1.5 million displaced.",
+         source="UN", badge="REPORTED", badge_color=AMBER),
+    dict(num=7, kicker="MIDDLE EAST \u00b7 CONFLICT", chip="4 HURT",
          art=art_tile_riyadh,
-         head="Houthi debris hits Riyadh",
-         body="4 hurt as debris falls on a tower. (SPA)",
-         badge="CONFIRMED", badge_color=TEAL),
-    dict(num=10, kicker="HORMUZ: MINE",
-         anchor="$95", asize=32, art_fill=WHITE, art_stroke=INK,
+         head="Houthi debris hits Riyadh tower",
+         body="Four hurt as debris falls on a tower.",
+         source="SPA", badge="CONFIRMED", badge_color=TEAL),
+    dict(num=8, kicker="MIDDLE EAST \u00b7 ENERGY", chip="$95",
          art=art_tile_tanker,
          head="Mine blast hits Hormuz tanker",
-         body="Iran claims mine; US disputes. (Reuters)",
-         badge="CLAIM", badge_color=AMBER),
-    dict(num=11, kicker="MACKAY: M5.3",
-         anchor="M5.3", asize=32, art_fill=INK, art_stroke=WHITE,
+         body="Iran claims a mine; the US disputes it. Brent ~$95.",
+         source="REUTERS", badge="CLAIM", badge_color=AMBER),
+    dict(num=9, kicker="OCEANIA \u00b7 DISASTER", chip="M5.3",
          art=art_tile_quake,
          head="M5.3 quake shakes Mackay",
-         body="12:21 local, offshore; no tsunami. (Geoscience AU)",
-         badge="OFFICIAL", badge_color=GREEN),
-    dict(num=12, kicker="CLIPPER FLYBY",
-         anchor="20:14", asize=32, art_fill=WHITE, art_stroke=INK,
+         body="Offshore 12:21 local, 5 km deep; no tsunami.",
+         source="GEOSCIENCE AU", badge="OFFICIAL", badge_color=GREEN),
+    dict(num=10, kicker="SPACE \u00b7 SCIENCE", chip="20:14 UTC",
          art=art_tile_clipper,
-         head="Clipper flies past Earth",
-         body="Closest 20:14 UTC, 3,200 km off Africa. (NASA)",
-         badge="OFFICIAL", badge_color=GREEN),
-    dict(num=13, kicker="EU: VISAS",
-         anchor="8 STEPS", asize=28, art_fill=NAVY, art_stroke=WHITE,
+         head="Clipper flies past Earth tonight",
+         body="Closest 20:14 UTC, 3,200 km off Africa.",
+         source="NASA", badge="OFFICIAL", badge_color=GREEN),
+    dict(num=11, kicker="EUROPE \u00b7 POLITICS", chip="8 STEPS",
          art=art_tile_visa,
          head="EU curbs Russian visas",
-         body="8-step plan cuts non-essential travel. (EU)",
-         badge="CONFIRMED", badge_color=TEAL),
+         body="Eight-step plan cuts non-essential travel.",
+         source="EU", badge="CONFIRMED", badge_color=TEAL),
 ]
 
+# 20 index items, numbered 12-31. 2C and India 850 live here now
+# (demoted from heroes — abstract/procedural, not hero material).
 INDEX = [
-    (14, "Rubio warns Ukraine war could spread"),
-    (15, "Germany summons Russian ambassador"),
-    (16, "Russian petrol output falls 24%"),
-    (17, "UAE quits Sudan peace group"),
-    (18, "Iran vows to break US blockade"),
-    (19, "UN warns famine risk in 3 African states"),
-    (20, "China patrols over East China Sea"),
-    (21, "PNG rejects Bougainville independence"),
-    (22, "India\u2013NZ Test drawn, series 0-0"),
-    (23, "US defines ultra-processed foods"),
-    (24, "WMO: strongest El Ni\u00f1o since 1950"),
-    (25, "Gonz\u00e1lez returns to Venezuela"),
-    (26, "Haiti retakes Carrefour power plant"),
-    (27, "Canada export-permit system hacked"),
-    (28, "US jobless claims 181k, lowest in 57 yrs"),
-    (29, "Kim Keon Hee 5-year term upheld"),
-    (30, "Ethiopia votes executive presidency"),
-    (31, "BHP, Lundin approve $8.7bn mine"),
-    (32, "EU charges Meta over AI scam ads"),
-    (33, "Denmark joins France nuclear pact"),
-    (34, "Sri Lanka flood toll passes 350"),
-    (35, "Chess: Game 8 drawn, Sindarov leads 5-3"),
+    (12, "Rubio warns Ukraine war could spread"),
+    (13, "Germany summons Russian ambassador"),
+    (14, "Russian petrol output falls 24%"),
+    (15, "UAE quits Sudan peace group"),
+    (16, "Iran vows to break US blockade"),
+    (17, "UN warns famine risk in 3 African states"),
+    (18, "China patrols over East China Sea"),
+    (19, "PNG rejects Bougainville independence"),
+    (20, "India passes 850-seat bill, 33% quota"),
+    (21, "November first month past 2\u00b0C"),
+    (22, "WMO: strongest El Ni\u00f1o since 1950"),
+    (23, "Gonz\u00e1lez returns to Venezuela"),
+    (24, "Haiti retakes Carrefour power plant"),
+    (25, "Canada export-permit system hacked"),
+    (26, "US jobless claims 181k, a 57-year low"),
+    (27, "Kim Keon Hee 5-year term upheld"),
+    (28, "Ethiopia votes executive presidency"),
+    (29, "BHP, Lundin approve $8.7bn mine"),
+    (30, "EU charges Meta over AI scam ads"),
+    (31, "Sri Lanka flood toll passes 350"),
 ]
 
 SOURCES = ("AFP \u00b7 REUTERS \u00b7 AP \u00b7 BBC \u00b7 TOI \u00b7 COPERNICUS \u00b7 KCNA \u00b7 IOM \u00b7 NASA \u00b7 "
            "SPA \u00b7 GEOSCIENCE AUSTRALIA \u00b7 UN \u00b7 EU \u00b7 FIDE \u00b7 JAGRANJOSH")
 
 NUMBERS = [
-    ("4", "KILLED IN KYIV MALL", "26 WOUNDED"),
-    ("+2.05\u00b0C", "NOVEMBER ABOVE", "PRE-INDUSTRIAL"),
-    # v2: "550-850" with a plain hyphen — v1 used U+2192 here and the
-    # strip font (NotoSerif-Bold) has no arrow glyph, so it rendered
-    # as a tofu box ("550□850"), one of the garbled numerals the
-    # v1 judge cited. The hero chip keeps its arrow: DejaVu Sans
-    # Bold renders it correctly (verified in the v1 image).
-    ("550-850", "INDIA HOUSE SEATS", "33% WOMEN'S QUOTA"),
+    ("25", "KILLED ACROSS", "UKRAINE"),
     ("224", "FEARED DEAD OFF", "MAURITANIA"),
+    ("+2.05\u00b0C", "NOVEMBER ABOVE", "PRE-INDUSTRIAL"),
+    ("850", "INDIA HOUSE SEATS", "33% WOMEN'S QUOTA"),
     ("3,915", "NEPAL MISSING DEAD", "AUGUST FLOODS"),
     ("20:14 UTC", "CLIPPER FLYBY", "3,200 KM OFF AFRICA"),
 ]
 
-# region counts, must sum to 35 (matches the story list above)
+# region counts, must sum to 31 (matches the story list above)
 REGIONS = [
     ("CLIMATE", 2, (46, 125, 50)),
-    ("EUROPE", 7, (46, 90, 172)),
-    ("MIDDLE EAST", 5, (200, 50, 40)),
-    ("AMERICAS", 7, (14, 124, 107)),
+    ("EUROPE", 6, (46, 90, 172)),
+    ("MIDDLE EAST", 4, (200, 50, 40)),
+    ("AMERICAS", 6, (14, 124, 107)),
     ("ASIA-PACIFIC", 8, (194, 94, 0)),
-    ("AFRICA", 3, (123, 75, 166)),
-    ("SPORT & SPACE", 3, (107, 107, 107)),
+    ("AFRICA", 4, (123, 75, 166)),
+    ("SPACE", 1, (107, 107, 107)),
 ]
 
 # map pins, rescaled from the 1122 base geometry: map pasted at
-# (28, 781), 360x130. 1 Kyiv, 2 Reading (Copernicus), 3 New Delhi,
-# 4 Beijing, 5 Nouakchott, 6 Kathmandu, 7 Washington, 8 Gaza,
-# 9 Riyadh, 10 Hormuz, 11 Mackay, 13 Brussels.
+# (28, 804), 360x110. 1 Kyiv, 2 Nouakchott, 3 Beijing, 4 Kathmandu,
+# 5 Washington, 6 Gaza, 7 Riyadh, 8 Hormuz, 9 Mackay, 10 Brussels,
+# 11 New Delhi, 12 Colombo. The Clipper is the 1 global story: it
+# flies by tonight, so it is not pinned (like #3's note).
 PINS_BASE = [
-    (1, 234, 790), (2, 180, 786), (3, 272, 812), (4, 298, 798),
-    (5, 140, 824), (6, 282, 806), (7, 120, 806), (8, 230, 812),
-    (9, 242, 816), (10, 258, 814), (11, 330, 850), (13, 192, 788),
+    (1, 234, 790), (2, 140, 824), (3, 298, 798), (4, 282, 806),
+    (5, 120, 806), (6, 230, 812), (7, 242, 816), (8, 258, 814),
+    (9, 330, 850), (10, 192, 788), (11, 272, 812), (12, 280, 828),
 ]
 PIN_MAP_X0, PIN_MAP_Y0, PIN_MAP_W, PIN_MAP_H = 28, 771, 340, 123
 
@@ -685,7 +580,7 @@ def render():
     # top bar
     d.rectangle([28, 10, W - 28, 30], fill=CRIMSON)
     d.text((34, 13), "THE WORLD IN ONE DAY", font=F(SANS_B, 14), fill=(255, 255, 255))
-    d.text((W - 34, 13), "35 STORIES \u00b7 13 DRAWN SCENES \u00b7 7 REGIONS \u00b7 THURSDAY 3 DECEMBER 2026",
+    d.text((W - 34, 13), "31 STORIES \u00b7 11 DRAWN SCENES \u00b7 7 REGIONS \u00b7 THURSDAY 3 DECEMBER 2026",
            font=F(SANS_B, 12), fill=(255, 255, 255), anchor="rt")
 
     # giant date masthead (auto-fit, cap 76px)
@@ -698,7 +593,7 @@ def render():
         msize -= 2
     d.text((512, 32), mast, font=mf, fill=INK, anchor="mt")
     check(msize >= 70, f"masthead shrank to {msize}px")
-    d.text((512, 108), "Kyiv mall struck \u00b7 November passes 2\u00b0C \u00b7 India votes 850 seats",
+    d.text((512, 104), "25 dead across Ukraine \u00b7 224 dead off Mauritania \u00b7 Kim ends Beijing visit",
            font=F(SERIF_I, 17), fill=INK, anchor="mt")
 
     # numbers strip: 6 verified Thursday figures
@@ -716,11 +611,11 @@ def render():
             d.line([28 + i * colw, ny, 28 + i * colw, ny + 54], fill=GREY, width=1)
     d.line([28, ny + 54, W - 28, ny + 54], fill=INK, width=1)
 
-    # region counts bar (widths proportional to counts, total 35;
+    # region counts bar (widths proportional to counts, total 31;
     # narrow segments get a 62px minimum so their 11px labels fit)
     ry = 194
     total = sum(c for _, c, _ in REGIONS)
-    assert total == 35, total
+    assert total == 31, total
     minw = 62
     flex = (W - 56) - minw * len(REGIONS)
     flex_total = sum(max(c - 1, 0) for _, c, _ in REGIONS)
@@ -742,63 +637,59 @@ def render():
         d.text((cx, ty + 1), tm, font=F(SANS_B, 12), fill=NAVY, anchor="mt")
         d.text((cx, ty + 20), lab, font=F(SANS, 11), fill=INK, anchor="mt")
 
-    # 3 big heroes (art 122px, card 232px). Body is one line; the
-    # WHY IT MATTERS line sits under it — the new feature for this day.
-    hy, hh, hart = 248, 232, 122
+    # 3 big heroes, FLAT art (96px), card 214px. Pills sit on clean
+    # white paper at the bottom, never on the art; the only things
+    # on the art are the small red number circle and the red stat
+    # chip. Bodies are two lines, not one — #3's heroes breathe.
+    hy, hh, hart = 250, 214, 96
     hw = (W - 56 - 2 * 10) // 3
     for i, hro in enumerate(HEROES):
         x = 28 + i * (hw + 10)
         y = hy
         d.rectangle([x, y, x + hw, y + hh], outline=INK, width=1)
         hro["art"](img, d, x + 1, y + 1, hw - 2, hart)
-        kicker_label(d, x + 8, y + 8, hro["kicker"], 17)
-        stat_chip(d, x + 8, y + hart - 26, hro["stat"])
-        badge(d, x + hw - 8, y + 8, hro["badge"], hro["badge_color"])
+        num_circle(d, x + 17, y + 17, hro["num"])
+        art_chip(d, x + hw - 7, y + hart - 6, hro["chip"])
         check(len(wrap(d, hro["head"], F(SERIF_B, 22), hw - 16)) <= 2,
               f"hero {hro['num']} headline >2 lines")
-        check(len(wrap(d, hro["body"], F(SANS, 13), hw - 16)) <= 1,
-              f"hero {hro['num']} body >1 line")
-        check(len(wrap(d, hro["why"], F(SERIF_I, 11), hw - 16)) <= 1,
-              f"hero {hro['num']} why >1 line")
-        d.text((x + 8, y + hart + 8), hro["loc"], font=F(SANS_B, 12), fill=RED)
-        block(d, x + 8, y + hart + 22, hro["head"], F(SERIF_B, 22), hw - 16, 24, max_lines=2)
-        block(d, x + 8, y + hart + 74, hro["body"], F(SANS, 13), hw - 16, 16, max_lines=1)
-        d.text((x + 8, y + hart + 92), hro["why"], font=F(SERIF_I, 11), fill=RED)
+        check(len(wrap(d, hro["body"], F(SANS, 13), hw - 16)) <= 2,
+              f"hero {hro['num']} body >2 lines")
+        d.text((x + 8, y + hart + 4), hro["kicker"], font=F(SANS_B, 12), fill=RED)
+        block(d, x + 8, y + hart + 20, hro["head"], F(SERIF_B, 22), hw - 16, 24, max_lines=2)
+        block(d, x + 8, y + hart + 72, hro["body"], F(SANS, 13), hw - 16, 15, max_lines=2)
+        d.text((x + 8, y + hh - 12), hro["source"], font=F(SANS, 11), fill=GREY)
+        badge(d, x + hw - 8, y + hh - 14, hro["badge"], hro["badge_color"])
 
-    # 10 tiles (4-13), 2 rows x 5 — a real illustrated scene (48px)
-    # strip WITH the big anchor kept, overlaid on the scene in a
-    # contrasting colour with a 2px stroke. The story number prefixes
-    # the red kicker bar; the status badge sits bottom-right ON the art.
-    tw = (W - 56 - 4 * 8) // 5
-    th = 136
+    # 8 tiles (4-11), 2 rows x 4 wide columns. Flat art strip on
+    # top with a small red stat chip; kicker, headline and body on
+    # white paper below; source + pill at the bottom, on white.
+    tw = (W - 56 - 3 * 10) // 4
+    th = 150
     for i, t in enumerate(TILES):
-        r, c = divmod(i, 5)
-        x = 28 + c * (tw + 8)
-        y = 484 + r * (th + 5)
+        r, c = divmod(i, 4)
+        x = 28 + c * (tw + 10)
+        y = 472 + r * (th + 8)
         d.rectangle([x, y, x + tw, y + th], outline=INK, width=1)
+        art_scaled(img, t["art"], x + 1, y + 1, tw - 2, 48)
+        art_chip(d, x + tw - 5, y + 21, t["chip"])
         kb = f"{t['num']} {t['kicker']}"
-        check(d.textlength(kb, font=F(SANS_B, 11)) <= tw - 8, f"tile {t['num']} kicker overflow")
-        d.rectangle([x, y, x + tw, y + 17], fill=RED)
-        d.text((x + 6, y + 3), kb, font=F(SANS_B, 11), fill=(255, 255, 255))
-        t["art"](img, d, x + 1, y + 17, tw - 2, 48)
-        check(d.textlength(t["anchor"], font=F(SANS_B, t["asize"])) <= tw - 16,
-              f"tile {t['num']} anchor overflow: {t['anchor']}")
-        d.text((x + 8, y + 20), t["anchor"], font=F(SANS_B, t["asize"]),
-               fill=t["art_fill"], stroke_width=2, stroke_fill=t["art_stroke"])
-        badge(d, x + tw - 6, y + 48, t["badge"], t["badge_color"])
+        check(d.textlength(kb, font=F(SANS_B, 11)) <= tw - 12, f"tile {t['num']} kicker overflow")
+        d.text((x + 6, y + 53), kb, font=F(SANS_B, 11), fill=RED)
         check(len(wrap(d, t["head"], F(SANS_B, 18), tw - 12)) <= 2,
               f"tile {t['num']} headline >2 lines")
         check(len(wrap(d, t["body"], F(SANS, 12), tw - 12)) <= 2,
               f"tile {t['num']} body >2 lines")
-        block(d, x + 6, y + 67, t["head"], F(SANS_B, 18), tw - 12, 18, max_lines=2)
-        block(d, x + 6, y + 105, t["body"], F(SANS, 12), tw - 12, 13, max_lines=2)
+        block(d, x + 6, y + 66, t["head"], F(SANS_B, 18), tw - 12, 19, max_lines=2)
+        block(d, x + 6, y + 106, t["body"], F(SANS, 12), tw - 12, 14, max_lines=2)
+        d.text((x + 6, y + 138), t["source"], font=F(SANS, 10), fill=GREY)
+        badge(d, x + tw - 6, y + 136, t["badge"], t["badge_color"])
 
     # map + numbered index
-    my = 765
-    d.text((28, my), "WHERE IT HAPPENED", font=F(SANS_B, 13), fill=INK)
-    d.text((W - 28, my), "ALSO ON THURSDAY 3 DECEMBER \u2014 22 MORE STORIES",
+    my = 788
+    d.text((28, my), "WHERE IT HAPPENED \u2014 12 PINS", font=F(SANS_B, 13), fill=INK)
+    d.text((W - 28, my), "ALSO ON THURSDAY 3 DECEMBER \u2014 20 MORE STORIES",
            font=F(SANS_B, 13), fill=RED, anchor="rt")
-    map_w, map_h, map_x, map_y = 360, 130, 28, 781
+    map_w, map_h, map_x, map_y = 360, 110, 28, 804
     map_img = Image.open(MAP_PATH).resize((map_w, map_h), Image.LANCZOS)
     img.paste(map_img, (map_x, map_y))
     d.rectangle([map_x, map_y, map_x + map_w, map_y + map_h], outline=INK, width=1)
@@ -809,20 +700,16 @@ def render():
                   outline=(255, 255, 255), width=1)
         d.text((nx, ny2), str(num), font=F(SANS_B, 11), fill=(255, 255, 255),
                anchor="mm")
+    d.text((28, 918), "Clipper flies by tonight \u2014 not pinned.",
+           font=F(SANS, 10), fill=GREY)
     colw2 = (W - 28 - (map_x + map_w + 8) - 8) // 2
     for i, (num, text) in enumerate(INDEX):
-        col, row = divmod(i, 11)
+        col, row = divmod(i, 10)
         x = map_x + map_w + 8 + col * (colw2 + 8)
-        y = map_y + row * 14
+        y = map_y + row * 13
         iw = d.textlength(f"{num} ", font=F(SANS_B, 13)) + d.textlength(text, font=F(SANS, 13))
         check(iw <= colw2, f"index {num} overflow: {iw:.0f} > {colw2}")
         index_item(d, x, y, num, text, colw2)
-
-    # region-colour key: NOT drawn under the map — the region bar at
-    # the top already labels every colour, and a key row here would
-    # paint over the index's last rows (the 1122 v6 did exactly that:
-    # its key row sits on top of index items 23-24). The map's pins
-    # are all red, so the key would decode nothing on the map anyway.
 
     # one SOURCES line for the index stories
     _sw = d.textlength("SOURCES: ", font=F(SANS_B, 11))
@@ -832,17 +719,20 @@ def render():
     d.text((_sx, 940), "SOURCES: ", font=F(SANS_B, 11), fill=INK)
     d.text((_sx + _sw, 940), SOURCES, font=F(SANS, 11), fill=INK)
 
-    # certainty legend
-    d.text((512, 953),
+    # colophon + certainty legend
+    d.text((512, 952),
+           "Every story here happened, or was first reported, on Thursday 3 December 2026.",
+           font=F(SANS, 11), fill=INK, anchor="mt")
+    d.text((512, 964),
            "CERTAINTY \u2014 OFFICIAL = on the record \u00b7 CONFIRMED = 2+ outlets \u00b7 REPORTED = one outlet \u00b7 CLAIM = one side\u2019s account",
            font=F(SANS, 11), fill=INK, anchor="mt")
 
     # DATE CHECK footer (wrapped: label inline on line 1, body on lines 1-2)
-    dy = 966
-    dc = ("Left out as other days\u2019 news: Buffett died 1 Dec (96) \u00b7 Caine died 1 Dec (93) \u00b7 "
-          "Kyiv embassy blast 2 Dec \u00b7 Estonia shutdown 30 Nov \u00b7 Spain vote 29 Nov \u00b7 "
-          "Alaska quake 29\u201330 Nov \u00b7 Mexico quake 30 Nov \u00b7 MLB lockout 1 Dec \u00b7 "
-          "Kim arrived Beijing 1 Dec \u00b7 China space test fired in October.")
+    dy = 976
+    dc = ("Not 3 December: Buffett died 1 Dec (96) \u00b7 Caine died 1 Dec (93) \u00b7 "
+          "Kyiv embassy 2 Dec \u00b7 Kyiv toll 24 was 2 Dec \u00b7 Estonia shut 30 Nov \u00b7 "
+          "Spain voted 29 Nov \u00b7 Alaska quake 29\u201330 Nov \u00b7 Mexico quake 30 Nov \u00b7 "
+          "MLB lockout 1 Dec \u00b7 Kim arrived 1 Dec \u00b7 China space test Oct \u00b7 Gaia DR4 2 Dec.")
     words = dc.split()
     lines, cur, first = [], "", True
     lab = "DATE CHECK \u2014 "
@@ -865,12 +755,7 @@ def render():
     d.text((34 + lab_w, dy + 2), lines[0], font=F(SANS, 11), fill=INK)
     if len(lines) > 1:
         d.text((34, dy + 15), lines[1], font=F(SANS, 11), fill=INK)
-
-    # colophon
-    d.text((512, 1000),
-           "Press time 24:00 UTC \u00b7 Every story here happened, or was first reported, on Thursday 3 December 2026. Index sources above \u00b7 original drawings",
-           font=F(SANS, 11), fill=GREY, anchor="mt")
-    check(1000 + 11 <= 1017, "colophon crosses the bottom border")
+    check(dy + box_h <= 1017, "DATE CHECK crosses the bottom border")
 
     return img, msize, problems
 
