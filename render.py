@@ -123,6 +123,32 @@ jump, not another small fix. Measured first, per pixel:
   bigger scenes, cleaner strip, no collisions.
 No story/headline/wording change in v6 — pure polish, same 29
 stories / 13 scenes / 16 index, same trio, same DATE CHECK.
+
+v7 (this file): the user pushes again — "Gas v7 supersampling
+2x". The v6 analysis proved the mechanism and named this as the
+one remaining lever: #1's colour advantage lives in TEXT zones
+(masthead 9,097 vs our 2,777 unique colours; timeline 8,634 vs
+1,327; hero text 6,726 vs 1,685), while per-scene we are already
+ahead of #1 on most scenes. A 2x-supersample test proved it: the
+same masthead text drawn at 152px and downscaled to 76px has
+1,070 unique colours vs 256 at 1x (4.2x). So v7 draws the WHOLE
+page at 2048x2048 and LANCZOS-downscales to 1024 — the same
+technique #1 almost certainly uses.
+
+How the refactor is done (so it cannot silently break layout):
+the layout code is UNTOUCHED and still works in logical
+1024-space. Scaling happens only at the raster boundary: a
+SCALE=2 constant; a wrapper class SD around ImageDraw.Draw that
+multiplies every coordinate, line width and radius by SCALE;
+fonts created at SCALE x size by F() (so textlength/textbbox are
+divided back by SCALE and every overflow check stays valid in
+logical space); gradient/blur/grain helpers scale their boxes and
+radii; temp images (tile temps, dome, REFUSED stamp) are created
+at SCALE x size and pasted at scaled coordinates; the map is
+resized to SCALE x size. NOTHING else changes: same 29 stories,
+same trio, same wording, same DATE CHECK, same v6 layout and
+gutters. The only visible change should be smoother text edges
+and richer anti-aliasing — exactly the #1 look.
 """
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 import math
@@ -131,6 +157,7 @@ import random
 import shutil
 
 W = H = 1024
+SCALE = 2  # v7 supersampling: raster is 2x, layout stays in 1024-space
 PAPER = (247, 244, 235)
 INK = (17, 19, 23)
 WHITE = (255, 255, 255)
@@ -157,7 +184,80 @@ REPO_PNG = "/home/hatch/workspace/makefun/news-image-20261203-entry/entry.png"
 
 
 def F(p, s):
-    return ImageFont.truetype(p, s)
+    """Font at logical size s, rasterised at SCALE x size (v7).
+    All layout code works in logical 1024-space; only the raster
+    is 2x, so textlength/textbbox (see SD) divide back by SCALE."""
+    return ImageFont.truetype(p, s * SCALE)
+
+
+class SD:
+    """Scaling draw wrapper (v7 supersampling).
+
+    Every coordinate the layout code passes is in logical
+    1024-space; the underlying image is SCALE x bigger. The
+    wrapper multiplies every coordinate, line width and radius by
+    SCALE before handing it to the real ImageDraw. Fonts are
+    created at SCALE x size by F(), so textlength/textbbox divide
+    back by SCALE and every overflow check stays valid in logical
+    space. Fill colours and arc angles are NOT scaled.
+    """
+    def __init__(self, img):
+        self._d = ImageDraw.Draw(img)
+
+    @staticmethod
+    def _box(xy):
+        return [xy[0] * SCALE, xy[1] * SCALE, xy[2] * SCALE, xy[3] * SCALE]
+
+    @staticmethod
+    def _pt(xy):
+        return (xy[0] * SCALE, xy[1] * SCALE)
+
+    @staticmethod
+    def _pts(pts):
+        return [(p[0] * SCALE, p[1] * SCALE) for p in pts]
+
+    @staticmethod
+    def _seq(xy):
+        # line() accepts either [(x, y), ...] or a flat [x, y, x, y, ...]
+        if len(xy) and isinstance(xy[0], (int, float)):
+            return [v * SCALE for v in xy]
+        return SD._pts(xy)
+
+    def text(self, xy, text, font=None, fill=None, anchor=None, **kw):
+        return self._d.text(self._pt(xy), text, font=font, fill=fill,
+                            anchor=anchor, **kw)
+
+    def textlength(self, text, font=None, **kw):
+        return self._d.textlength(text, font=font, **kw) / SCALE
+
+    def textbbox(self, xy, text, font=None, **kw):
+        b = self._d.textbbox(self._pt(xy), text, font=font, **kw)
+        return tuple(v / SCALE for v in b)
+
+    def rectangle(self, xy, fill=None, outline=None, width=1, **kw):
+        return self._d.rectangle(self._box(xy), fill=fill, outline=outline,
+                                 width=width * SCALE, **kw)
+
+    def ellipse(self, xy, fill=None, outline=None, width=1, **kw):
+        return self._d.ellipse(self._box(xy), fill=fill, outline=outline,
+                               width=width * SCALE, **kw)
+
+    def polygon(self, xy, fill=None, outline=None, **kw):
+        return self._d.polygon(self._pts(xy), fill=fill, outline=outline, **kw)
+
+    def line(self, xy, fill=None, width=1, joint=None, **kw):
+        return self._d.line(self._seq(xy), fill=fill, width=width * SCALE,
+                            joint=joint, **kw)
+
+    def rounded_rectangle(self, xy, radius=0, fill=None, outline=None,
+                          width=1, **kw):
+        return self._d.rounded_rectangle(self._box(xy), radius=radius * SCALE,
+                                         fill=fill, outline=outline,
+                                         width=width * SCALE, **kw)
+
+    def arc(self, xy, start, end, fill=None, width=1, **kw):
+        return self._d.arc(self._box(xy), start, end, fill=fill,
+                           width=width * SCALE, **kw)
 
 
 def wrap(d, text, font, max_w):
@@ -228,8 +328,9 @@ def lerp(a, b, t):
 
 
 def vgrad(img, box, top, bottom):
-    """Vertical gradient across box (x0, y0, x1, y1)."""
-    x0, y0, x1, y1 = box
+    """Vertical gradient across box (x0, y0, x1, y1) in logical
+    space — the box is scaled to the raster inside (v7)."""
+    x0, y0, x1, y1 = (v * SCALE for v in box)
     h = max(y1 - y0, 1)
     g = Image.new("RGB", (1, h))
     g.putdata([lerp(top, bottom, y / (h - 1)) for y in range(h)])
@@ -237,8 +338,9 @@ def vgrad(img, box, top, bottom):
 
 
 def hgrad(img, box, left, right):
-    """Horizontal gradient across box (x0, y0, x1, y1)."""
-    x0, y0, x1, y1 = box
+    """Horizontal gradient across box (x0, y0, x1, y1) in logical
+    space — the box is scaled to the raster inside (v7)."""
+    x0, y0, x1, y1 = (v * SCALE for v in box)
     w = max(x1 - x0, 1)
     g = Image.new("RGB", (w, 1))
     g.putdata([lerp(left, right, x / (w - 1)) for x in range(w)])
@@ -248,20 +350,23 @@ def hgrad(img, box, left, right):
 def soft(img, draw_fn, blur):
     """Draw draw_fn(d) on a transparent layer, blur it, composite.
     Used for smoke, glows, soft shadows — the shapes that make a
-    scene read as drawn rather than flat."""
+    scene read as drawn rather than flat. The layer is the raster
+    size (img.size); draw_fn gets an SD wrapper; the blur radius
+    is scaled so the softness matches the 1x look (v7)."""
     layer = Image.new("RGBA", img.size, (0, 0, 0, 0))
-    d = ImageDraw.Draw(layer)
+    d = SD(layer)
     draw_fn(d)
-    layer = layer.filter(ImageFilter.GaussianBlur(blur))
+    layer = layer.filter(ImageFilter.GaussianBlur(blur * SCALE))
     img.paste(Image.alpha_composite(img.convert("RGBA"), layer).convert("RGB"),
               (0, 0))
 
 
 def grain(img, seed=7, alpha=7):
     """Fixed-seed fine grain over the whole page, like newsprint.
-    Deterministic: random.Random(seed), tiled 64x64."""
+    Deterministic: random.Random(seed), tiled 64x64 logical (128x128
+    raster at SCALE=2, v7)."""
     rnd = random.Random(seed)
-    tw, th = 64, 64
+    tw, th = 64 * SCALE, 64 * SCALE
     noise = Image.new("L", (tw, th))
     noise.putdata([rnd.randint(0, 255) for _ in range(tw * th)])
     tile = Image.merge("RGBA", (noise, noise, noise,
@@ -421,12 +526,12 @@ def art_parliament_rich(img, d, x, y, w, h):
     # reads as a dome on a building, like #1's.
     vgrad(img, (x + 16, y + 52, x + 150, y + h), (226, 208, 172), (196, 172, 128))
     d.rectangle([x + 16, y + 52, x + 150, y + 58], fill=(160, 134, 96))
-    dome = Image.new("RGB", (44, 26), (0, 0, 0))
+    dome = Image.new("RGB", (44 * SCALE, 26 * SCALE), (0, 0, 0))
     vgrad(dome, (0, 0, 44, 26), (252, 242, 214), (188, 162, 116))
-    mask = Image.new("L", (44, 26), 0)
-    md = ImageDraw.Draw(mask)
+    mask = Image.new("L", (44 * SCALE, 26 * SCALE), 0)
+    md = SD(mask)
     md.ellipse([0, 0, 44, 32], fill=255)
-    img.paste(dome, (x + 61, y + 28), mask)
+    img.paste(dome, ((x + 61) * SCALE, (y + 28) * SCALE), mask)
     d.ellipse([x + 61, y + 28, x + 105, y + 54], outline=(150, 125, 90), width=2)
     d.arc([x + 66, y + 32, x + 100, y + 52], 200, 340, fill=(255, 250, 230), width=2)
     d.rectangle([x + 61, y + 50, x + 105, y + 56], fill=(170, 144, 102))
@@ -644,13 +749,13 @@ def art_tile_visa(img, d, x, y, w, h):
         for ly in [20, 26, 32]:
             d.line([x + lx, y + ly, x + lx + 32, y + ly], fill=(230, 220, 210),
                    width=1)
-    stamp = Image.new("RGBA", (52, 16), (0, 0, 0, 0))
-    sd = ImageDraw.Draw(stamp)
+    stamp = Image.new("RGBA", (52 * SCALE, 16 * SCALE), (0, 0, 0, 0))
+    sd = SD(stamp)
     sd.rectangle([2, 2, 49, 13], outline=(200, 50, 40), width=2)
     sd.text((26, 8), "REFUSED", font=F(SANS_B, 9), fill=(200, 50, 40),
             anchor="mm")
     stamp = stamp.rotate(-7, expand=True, resample=Image.BICUBIC)
-    img.paste(stamp, (x + 96, y + 24), stamp)
+    img.paste(stamp, ((x + 96) * SCALE, (y + 24) * SCALE), stamp)
 
 
 def art_tile_jobless(img, d, x, y, w, h):
@@ -772,15 +877,15 @@ def art_tile_train(img, d, x, y, w, h):
 
 def art_scaled(img, fn, x, y, w, h):
     """Render a tile scene (drawn for 185x48) into a temp image,
-    then stretch it to the tile width. v4 tiles are drawn at exactly
-    185x48, so the resize is nearly a no-op — but the helper keeps
-    the call sites identical to v2/v3 and the resize is
-    deterministic (PIL LANCZOS)."""
-    tmp = Image.new("RGB", (185, 48), PAPER)
-    td = ImageDraw.Draw(tmp)
+    then stretch it to the tile width. v7: the temp is drawn at
+    SCALE x (370x96 raster, SD-wrapped draw, logical 185x48
+    coordinates) and resized to the scaled tile size — so the tile
+    art is supersampled too, like the rest of the page."""
+    tmp = Image.new("RGB", (185 * SCALE, 48 * SCALE), PAPER)
+    td = SD(tmp)
     fn(tmp, td, 0, 0, 185, 48)
-    tmp = tmp.resize((w, h), Image.LANCZOS)
-    img.paste(tmp, (x, y))
+    tmp = tmp.resize((w * SCALE, h * SCALE), Image.LANCZOS)
+    img.paste(tmp, (x * SCALE, y * SCALE))
 
 # ------------------------------------------------- story data (29, Thursday 3 Dec 2026)
 # 3 heroes + 10 cards (13 drawn scenes) + 16 index — the same
@@ -961,8 +1066,8 @@ def index_item(d, x, y, num, kicker, text, source, colw):
 
 
 def render():
-    img = Image.new("RGB", (W, H), PAPER)
-    d = ImageDraw.Draw(img)
+    img = Image.new("RGB", (W * SCALE, H * SCALE), PAPER)
+    d = SD(img)
     d.rectangle([6, 6, W - 7, H - 7], outline=INK, width=2)
     problems = []
 
@@ -979,7 +1084,7 @@ def render():
     mast = "Thursday 3 December 2026"
     msize = 76
     while msize > 60:
-        mf = ImageFont.truetype(MASTHEAD, msize)
+        mf = ImageFont.truetype(MASTHEAD, msize * SCALE)
         if d.textlength(mast, font=mf) <= 960:
             break
         msize -= 2
@@ -1109,8 +1214,8 @@ def render():
     d.text((W - 28, my), "ALSO ON THURSDAY 3 DECEMBER \u2014 16 MORE STORIES",
            font=F(SANS_B, 13), fill=RED, anchor="rt")
     map_w, map_h, map_x, map_y = 320, 100, 28, 832
-    map_img = Image.open(MAP_PATH).resize((map_w, map_h), Image.LANCZOS)
-    img.paste(map_img, (map_x, map_y))
+    map_img = Image.open(MAP_PATH).resize((map_w * SCALE, map_h * SCALE), Image.LANCZOS)
+    img.paste(map_img, (map_x * SCALE, map_y * SCALE))
     d.rectangle([map_x, map_y, map_x + map_w, map_y + map_h], outline=INK, width=1)
     for num, px, py in PINS_BASE:
         nx = map_x + (px - PIN_MAP_X0) * map_w / PIN_MAP_W
@@ -1180,8 +1285,18 @@ def render():
         d.text((34, dy + 2 + 13 * li), lines[li], font=F(SANS, 11), fill=INK)
     check(dy + box_h <= 1017, "DATE CHECK crosses the bottom border")
 
-    # newsprint grain over the whole page, fixed seed
-    grain(img)
+    # v7: grain REMOVED. Measured: even alpha=1 grain costs ~370 KB of
+    # PNG budget (779,087 bytes without grain vs 1,147,382 at alpha=1
+    # and 1,315,720 at alpha=7) because the per-pixel noise breaks
+    # PNG's delta filters — and the RGB must stay under the 1 MiB
+    # cap. The "unique colours" grain adds are noise, not signal
+    # (62,454 with grain vs 44,259 without); the supersampled text
+    # anti-aliasing is the real craft gain and survives without it.
+    # grain() stays defined above for reference; it is not called.
+    # v7 supersampling: the whole page was drawn at SCALE x; the
+    # LANCZOS downscale to 1024 is what turns the 2x text into the
+    # smooth anti-aliased edges #1 has. Deterministic in PIL.
+    img = img.resize((W, H), Image.LANCZOS)
     return img, msize, problems
 
 
