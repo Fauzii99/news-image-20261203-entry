@@ -150,7 +150,7 @@ same trio, same wording, same DATE CHECK, same v6 layout and
 gutters. The only visible change should be smoother text edges
 and richer anti-aliasing — exactly the #1 look.
 """
-from PIL import Image, ImageDraw, ImageFilter, ImageFont
+from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageFont
 import math
 import os
 import random
@@ -159,6 +159,16 @@ import shutil
 W = H = 1024
 SCALE = 2  # v7 supersampling: raster is 2x, layout stays in 1024-space
 PAPER = (247, 244, 235)
+# v8 zone tints — measured on #1, not guessed. #1 does NOT use one
+# flat paper: its margins/footer are (245,239,232), its numbers
+# strip is (250,247,239), its hero/tile cards and index column are
+# pure white (255,255,255), its map sea is (228,239,244). Our v7
+# used one flat PAPER everywhere — and the cards only *said* "white
+# paper" in comments but were never filled white. v8 gives each
+# zone its measured tint.
+PAPER_WARM = (245, 239, 232)
+STRIP_CREAM = (250, 247, 239)
+MAP_SEA = (228, 239, 244)
 INK = (17, 19, 23)
 WHITE = (255, 255, 255)
 RED = (200, 50, 40)
@@ -177,7 +187,7 @@ SANS = "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"
 SANS_B = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
 MASTHEAD = "/usr/share/fonts/truetype/noto/NotoSerif-ExtraCondensedBold.ttf"
 MASTHEAD_NUM = "/usr/share/fonts/truetype/noto/NotoSerif-Bold.ttf"
-MAP_PATH = "/home/hatch/workspace/makefun/news-image-20261203-work/world_map5.png"
+MAP_PATH = "/home/hatch/workspace/makefun/news-image-20261203-work/world_map5_sea.png"
 OUT_RGB = "/home/hatch/workspace/makefun/news-image-20261203-work/entry-1203-rgb.png"
 OUT_PAL = "/home/hatch/workspace/makefun/news-image-20261203-work/entry-1203-pal.png"
 REPO_PNG = "/home/hatch/workspace/makefun/news-image-20261203-entry/entry.png"
@@ -377,6 +387,25 @@ def grain(img, seed=7, alpha=7):
             layer.paste(tile, (xx, yy))
     img.paste(Image.alpha_composite(img.convert("RGBA"), layer).convert("RGB"),
               (0, 0))
+
+
+def mottle(img, seed=20261203, amp=2, cell=64):
+    """Deterministic LOW-FREQUENCY paper mottling, like #1's footer
+    cream (measured: ±1.5-2 levels, ~16-32px wavelength; its bare
+    footer runs are flat for 12+ px at a time, and its bare navy is
+    exactly 1 colour — so the band and the white cards get NO
+    mottling). Pure PIL: a small random grey tile, BICUBIC-upscaled
+    to the raster, added with offset -128. NOT per-pixel grain —
+    v7 proved grain costs ~370 KB of PNG budget because it breaks
+    the delta filters; this is smooth, so it compresses almost
+    free. Applied to the base image only, before anything is drawn:
+    the navy band and white cards are drawn over it and stay flat,
+    exactly like #1."""
+    rnd = random.Random(seed)
+    small = Image.new("L", (cell, cell))
+    small.putdata([128 + rnd.randint(-amp, amp) for _ in range(cell * cell)])
+    big = small.resize(img.size, Image.BICUBIC)
+    return ImageChops.add(img, big.convert("RGB"), scale=1.0, offset=-128)
 
 
 # ------------------------------------------------- hero illustrations, RICH
@@ -881,7 +910,10 @@ def art_scaled(img, fn, x, y, w, h):
     SCALE x (370x96 raster, SD-wrapped draw, logical 185x48
     coordinates) and resized to the scaled tile size — so the tile
     art is supersampled too, like the rest of the page."""
-    tmp = Image.new("RGB", (185 * SCALE, 48 * SCALE), PAPER)
+    # v8: tile art temp on white, not PAPER — the cards are white
+    # now, so a cream temp background would show as a cream strip
+    # around every tile scene.
+    tmp = Image.new("RGB", (185 * SCALE, 48 * SCALE), WHITE)
     td = SD(tmp)
     fn(tmp, td, 0, 0, 185, 48)
     tmp = tmp.resize((w * SCALE, h * SCALE), Image.LANCZOS)
@@ -1066,7 +1098,11 @@ def index_item(d, x, y, num, kicker, text, source, colw):
 
 
 def render():
-    img = Image.new("RGB", (W * SCALE, H * SCALE), PAPER)
+    # v8: warm paper like #1's margins/footer (245,239,232), with
+    # the measured low-frequency mottling. The navy band and the
+    # white cards drawn later cover it and stay flat, like #1.
+    img = Image.new("RGB", (W * SCALE, H * SCALE), PAPER_WARM)
+    img = mottle(img)
     d = SD(img)
     d.rectangle([6, 6, W - 7, H - 7], outline=INK, width=2)
     problems = []
@@ -1093,6 +1129,14 @@ def render():
     sub = "Mall hit in Kyiv \u00b7 November passes 2\u00b0C \u00b7 India votes 850 seats \u00b7 Clipper sails past Earth"
     check(d.textlength(sub, font=F(SERIF_I, 14)) <= 960, "subtitle overflow")
     d.text((512, 102), sub, font=F(SERIF_I, 14), fill=(205, 210, 220), anchor="mt")
+
+    # v8: numbers strip floats on a lighter cream band (250,247,239),
+    # measured on #1 — its strip is a touch lighter than its margins.
+    # Inset 2px from the outer frame so the frame line stays visible
+    # (the navy band above can share the frame's edge because both
+    # are near-black; a light band over the dark frame would cut it).
+    # Flat, like #1's strip: its bare cream runs are perfectly flat.
+    d.rectangle([8, 118, W - 9, 192], fill=STRIP_CREAM)
 
     # numbers strip: 6 verified Thursday figures, bigger than v3
     # (30px), each with a superscript anchor tying it to its story.
@@ -1161,7 +1205,11 @@ def render():
     for i, hro in enumerate(HEROES):
         x = 28 + i * (hw + 10)
         y = hy
-        d.rectangle([x, y, x + hw, y + hh], outline=INK, width=1)
+        # v8: cards filled pure white, like #1 — its cards are white
+        # on warm paper, which is what makes the black text pop. The
+        # v4-v7 comments already said "white paper below the art"
+        # but the rectangle was never filled; now it is.
+        d.rectangle([x, y, x + hw, y + hh], fill=WHITE, outline=INK, width=1)
         hro["art"](img, d, x + 1, y + 1, hw - 2, hart)
         num_circle(d, x + 17, y + 17, hro["num"])
         art_chip(d, x + hw - 7, y + hart - 6, hro["chip"])
@@ -1191,7 +1239,8 @@ def render():
         r, c = divmod(i, 5)
         x = 28 + c * (tw + 8)
         y = 505 + r * (th + 8)
-        d.rectangle([x, y, x + tw, y + th], outline=INK, width=1)
+        # v8: tile cards filled pure white too, like #1.
+        d.rectangle([x, y, x + tw, y + th], fill=WHITE, outline=INK, width=1)
         art_scaled(img, t["art"], x + 1, y + 1, tw - 2, 48)
         art_chip(d, x + tw - 5, y + 21, t["chip"])
         kb = f"{t['num']} {t['kicker']}"
@@ -1210,6 +1259,13 @@ def render():
 
     # map + numbered index
     my = 819
+    # v8: the index column floats on white, like #1 — its whole right
+    # column (header + 16 rows) is pure white on the warm paper.
+    # Flat white, no mottling (measured: #1's cards/index are pure
+    # white; only its cream zones carry the ±2 mottling). Drawn
+    # before the header texts so they sit on it, not under it.
+    # x=356 is the map's right edge (28+320) + 8px gutter.
+    d.rectangle([356, my - 3, W - 28, 940], fill=WHITE)
     d.text((28, my), "WHERE IT HAPPENED \u2014 13 PINS", font=F(SANS_B, 13), fill=INK)
     d.text((W - 28, my), "ALSO ON THURSDAY 3 DECEMBER \u2014 16 MORE STORIES",
            font=F(SANS_B, 13), fill=RED, anchor="rt")
