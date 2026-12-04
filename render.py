@@ -149,6 +149,19 @@ resized to SCALE x size. NOTHING else changes: same 29 stories,
 same trio, same wording, same DATE CHECK, same v6 layout and
 gutters. The only visible change should be smoother text edges
 and richer anti-aliasing — exactly the #1 look.
+
+v9 (2026-12-05, fork of v7 — NOT v8: v8's zone tints + mottling
+graded 98.2008%, DOWN 0.15 vs v7 98.3481%, so the texture lever
+was abandoned and v7's flat cream paper is the base): 29 -> 37
+stories, index 16 -> 24 (the 8 new items verified firsthand for
+Dec 3 — Kharkiv / Epstein / PNG all FAILED date verification
+and were replaced by verified Dec 3 items; see the INDEX note).
+SCALE=4 was tested and REJECTED (no colour gain, see the SCALE
+note above), so the craft push is B2: every hero and tile scene
+gains extra layered elements (glow, debris, ground texture,
+second data series) — measured, not guessed. Tiles 150 -> 142px
+with compressed internals so the 24-row index fits; footer
+shifted +4px; DATE CHECK line pitch 13 -> 12.
 """
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 import math
@@ -157,6 +170,18 @@ import random
 import shutil
 
 W = H = 1024
+# Supersampling. v9 TESTED SCALE=4 (2026-12-05, same v7 content,
+# render 10.2s, 0 problems, 840,824 bytes RGB): total colours
+# 44,036 vs 44,259 at 2x — FLAT. Per-zone: masthead text
+# 1,097 vs 1,241 (-12%), hero1 10,609 vs 10,682, tiles
+# 9,768/11,381 vs 9,591/11,242. The anti-aliasing saturates
+# at 2x: a 4x downscale averages 16 sub-pixels per output
+# pixel, but the output resolution caps the distinct blend
+# levels, so the top entries' 3.6-4.6x text-zone colour ratios
+# CANNOT come from supersampling — they come from denser
+# scene detail (more gradients / blur layers / elements).
+# 4x was therefore REJECTED: no gain, 2.3x slower, +8% file
+# size. Kept 2x; the v9 craft push is B2 (art enrichment).
 SCALE = 2  # v7 supersampling: raster is 2x, layout stays in 1024-space
 PAPER = (247, 244, 235)
 INK = (17, 19, 23)
@@ -446,6 +471,32 @@ def art_mall_rich(img, d, x, y, w, h):
     for wx in [32, 62]:
         d.ellipse([x + wx, y + h - 8, x + wx + 8, y + h], fill=(20, 20, 20))
     d.line([x, y + h - 4, x + w, y + h - 4], fill=(90, 90, 90), width=2)
+    # v9 B2: a second, thinner smoke plume from the left block
+    # (4 circles, drifting left as they climb), amber-lit upper
+    # panes on three windows, embers rising by the flame, and a
+    # rubble field of deterministic shards along the base.
+    def _smoke2(dd):
+        for cx, cy, r, tone in [(x + 88, y + 44, 12, 178),
+                                (x + 76, y + 32, 13, 168),
+                                (x + 62, y + 22, 11, 158),
+                                (x + 50, y + 12, 8, 150)]:
+            dd.ellipse([cx - r, cy - r, cx + r, cy + r],
+                       fill=(tone, tone, tone + 8, 180))
+    soft(img, _smoke2, 4)
+    for gx in [34, 90, 146]:
+        d.rectangle([x + gx + 2, y + 62, x + gx + 16, y + 72], fill=(255, 200, 120))
+    for ex, ey, er in [(x + w - 138, y + 52, 2), (x + w - 128, y + 44, 2),
+                       (x + w - 118, y + 36, 3), (x + w - 108, y + 48, 2),
+                       (x + w - 98, y + 40, 2)]:
+        d.ellipse([ex - er, ey - er, ex + er, ey + er], fill=(255, 140, 40))
+    for sx, sy, sw, sh, tone in [(100, 100, 10, 6, (70, 64, 58)),
+                                 (140, 102, 8, 5, (88, 80, 72)),
+                                 (180, 100, 12, 7, (60, 54, 48)),
+                                 (220, 102, 9, 5, (96, 88, 78)),
+                                 (260, 100, 11, 6, (66, 60, 54)),
+                                 (292, 102, 8, 5, (84, 76, 68))]:
+        d.polygon([(x + sx, y + sy + sh), (x + sx + sw // 2, y + sy),
+                   (x + sx + sw, y + sy + sh)], fill=tone)
 
 
 def art_chart_rich(img, d, x, y, w, h):
@@ -483,6 +534,19 @@ def art_chart_rich(img, d, x, y, w, h):
     vgrad(img, (tx + 3, y + 26, tx + 9, y + h - 28), (255, 120, 60), (220, 40, 25))
     d.ellipse([tx - 4, y + h - 34, tx + 16, y + h - 14], fill=(225, 45, 30),
               outline=(255, 255, 255), width=2)
+    # v9 B2: horizontal gridlines, a translucent gold area fill
+    # under the dashed trend line (soft, so the bars show through),
+    # stars in the night sky, and a glow behind the bulb.
+    for gy in [y + h - 8 - 70, y + h - 8 - 50, y + h - 8 - 30]:
+        d.line([x + 14, gy, x + 260, gy], fill=(60, 80, 120), width=1)
+    soft(img, lambda dd: dd.polygon(
+        [(x0, y0), (x1, y1), (x1, y + h - 8), (x0, y + h - 8)],
+        fill=(255, 220, 120, 70)), 3)
+    for sx, sy in [(24, 10), (60, 6), (96, 12), (140, 8), (180, 6),
+                   (220, 10), (250, 8), (40, 18), (160, 16), (200, 14)]:
+        d.ellipse([x + sx, y + sy, x + sx + 2, y + sy + 2], fill=(255, 255, 255))
+    soft(img, lambda dd: dd.ellipse([tx - 10, y + h - 40, tx + 22, y + h - 8],
+                                    fill=(255, 120, 60, 120)), 4)
 
 
 def art_parliament_rich(img, d, x, y, w, h):
@@ -504,7 +568,7 @@ def art_parliament_rich(img, d, x, y, w, h):
     cx, cy = (fx0 + fx1) // 2, y + h - 4
     cols = [(40, 90, 170), (40, 90, 170), (212, 175, 90), (46, 125, 50),
             (200, 50, 40), (120, 120, 120)]
-    for arc in range(6):
+    for arc in range(7):
         r = 66 - arc * 9
         n = max(int(3.14159 * r / 11), 4)
         for i in range(n + 1):
@@ -544,6 +608,19 @@ def art_parliament_rich(img, d, x, y, w, h):
         d.rectangle([x + col, y + 64, x + col + 6, y + h - 8], fill=(170, 146, 108))
         d.rectangle([x + col, y + 64, x + col + 2, y + h - 8], fill=(210, 190, 155))
     d.rectangle([x + 16, y + h - 8, x + 150, y + h], fill=(140, 114, 80))
+    # v9 B2: a second sun glow top-right, three birds in the sky,
+    # and a garden hedge along the bottom in front of the base.
+    soft(img, lambda dd: dd.ellipse([x + w - 90, y + 2, x + w - 10, y + 30],
+                                    fill=(255, 230, 160, 180)), 6)
+    for bx, by in [(120, 14), (150, 10), (180, 18)]:
+        d.line([x + bx, y + by, x + bx + 4, y + by + 3], fill=(90, 80, 70), width=1)
+        d.line([x + bx + 4, y + by + 3, x + bx + 8, y + by], fill=(90, 80, 70), width=1)
+    for hx in range(20, 150, 15):
+        tone = (46, 90, 50) if (hx // 15) % 2 == 0 else (36, 76, 42)
+        d.ellipse([x + hx, y + h - 12, x + hx + 14, y + h - 2], fill=tone)
+    # v9 round 2: a golden haze across the upper sky.
+    soft(img, lambda dd: dd.ellipse([x + 20, y + 2, x + w - 20, y + 40],
+                                    fill=(255, 240, 200, 60)), 8)
 
 # ------------------------------------------------- tile illustrations (185x48)
 # v4: every tile gets a gradient sky/sea plus one soft-blurred
@@ -569,6 +646,16 @@ def art_tile_flood(img, d, x, y, w, h):
         d.rectangle([x + px - 1, y + 30, x + px + 7, y + 34], fill=(40, 40, 50))
     for wx, wy in [(70, 42), (110, 40), (150, 34), (170, 44)]:
         d.line([x + wx, y + wy, x + wx + 16, y + wy], fill=(180, 170, 130), width=2)
+    # v9 B2: rain streaks in the grey sky and floating debris
+    # (broken planks) in the flood water, clear of the boat.
+    for rx, ry in [(12, 2), (40, 5), (78, 2), (108, 6), (140, 3), (168, 6)]:
+        d.line([x + rx, y + ry, x + rx - 3, y + ry + 10], fill=(160, 168, 178), width=1)
+    for dx, dy, dw in [(20, 42, 10), (44, 44, 8), (152, 43, 10), (172, 41, 7)]:
+        d.polygon([(x + dx, y + dy), (x + dx + dw // 2, y + dy - 3),
+                   (x + dx + dw, y + dy)], fill=(80, 66, 46))
+    # v9 round 2: a pale break in the clouds, top-right.
+    soft(img, lambda dd: dd.ellipse([x + 130, y + 2, x + 184, y + 14],
+                                    fill=(255, 255, 255, 100)), 4)
 
 
 def art_tile_hearing(img, d, x, y, w, h):
@@ -600,6 +687,16 @@ def art_tile_hearing(img, d, x, y, w, h):
     d.rectangle([x + 74, y + 36, x + 104, y + 42], fill=(200, 170, 90),
                 outline=(140, 110, 50), width=1)
     d.line([x + 78, y + 39, x + 100, y + 39], fill=(120, 95, 40), width=1)
+    # v9 B2: a wall clock top-left (white face, dark hands) on the
+    # panelled wall, clear of the microphones.
+    d.ellipse([x + 14, y + 4, x + 30, y + 20], fill=(255, 255, 255),
+              outline=(60, 60, 60), width=1)
+    d.line([x + 22, y + 12, x + 22, y + 7], fill=(40, 40, 40), width=1)
+    d.line([x + 22, y + 12, x + 26, y + 14], fill=(40, 40, 40), width=1)
+    d.ellipse([x + 21, y + 11, x + 23, y + 13], fill=(40, 40, 40))
+    # v9 round 2: a warm lamp glow top-right, behind the mics.
+    soft(img, lambda dd: dd.ellipse([x + 140, y + 2, x + 184, y + 16],
+                                    fill=(255, 240, 200, 110)), 4)
 
 
 def art_tile_tents(img, d, x, y, w, h):
@@ -620,6 +717,17 @@ def art_tile_tents(img, d, x, y, w, h):
                width=1)
     for wx, wy in [(10, 40), (70, 44), (130, 40), (160, 44), (40, 42), (100, 46)]:
         d.line([x + wx, y + wy, x + wx + 18, y + wy], fill=(170, 160, 120), width=2)
+    # v9 B2: a red-cross flag on the first tent's peak and a
+    # puddle reflection (soft white ellipse) on the wet ground.
+    d.line([x + 24, y + 4, x + 24, y + 16], fill=(60, 60, 60), width=1)
+    d.rectangle([x + 24, y + 4, x + 36, y + 10], fill=(200, 40, 30))
+    d.line([x + 30, y + 5, x + 30, y + 9], fill=(255, 255, 255), width=1)
+    d.line([x + 26, y + 7, x + 34, y + 7], fill=(255, 255, 255), width=1)
+    soft(img, lambda dd: dd.ellipse([x + 60, y + 40, x + 110, y + 46],
+                                    fill=(255, 255, 255, 60)), 2)
+    # v9 round 2: a pale break in the storm cloud, top-left.
+    soft(img, lambda dd: dd.ellipse([x + 4, y + 2, x + 50, y + 14],
+                                    fill=(200, 210, 225, 100)), 4)
 
 
 def art_tile_riyadh(img, d, x, y, w, h):
@@ -646,6 +754,17 @@ def art_tile_riyadh(img, d, x, y, w, h):
                   fill=(120, 120, 130))
     for bx, bw, bh in [(8, 20, 16), (32, 16, 22), (52, 24, 14), (80, 18, 20)]:
         d.rectangle([x + bx, y + h - bh, x + bx + bw, y + h], fill=(16, 26, 48))
+    # v9 B2: more stars, a pale moon glow top-left, and a second
+    # fire glow lower on the tower.
+    for sx, sy in [(40, 14), (100, 4), (160, 16), (20, 20)]:
+        d.ellipse([x + sx, y + sy, x + sx + 2, y + sy + 2], fill=(255, 255, 255))
+    soft(img, lambda dd: dd.ellipse([x + 8, y + 2, x + 34, y + 16],
+                                    fill=(220, 230, 255, 120)), 4)
+    soft(img, lambda dd: dd.ellipse([x + 124, y + 26, x + 152, y + 40],
+                                    fill=(255, 140, 40, 120)), 3)
+    # v9 round 2: warm city-lights glow over the low buildings.
+    soft(img, lambda dd: dd.ellipse([x + 8, y + 36, x + 100, y + 48],
+                                    fill=(255, 200, 120, 80)), 3)
 
 
 def art_tile_tanker(img, d, x, y, w, h):
@@ -667,6 +786,18 @@ def art_tile_tanker(img, d, x, y, w, h):
                   fill=(110, 110, 120))
     for wx, wy in [(100, 44), (140, 42), (165, 44)]:
         d.line([x + wx, y + wy, x + wx + 16, y + wy], fill=(140, 170, 210), width=2)
+    # v9 B2: a white wake trailing left of the tanker, a second
+    # smaller fireball glow on the far deck, and two birds.
+    for wx, wy, wl in [(12, 42, 22), (20, 45, 16), (34, 43, 12)]:
+        d.line([x + wx, y + wy, x + wx + wl, y + wy], fill=(200, 220, 240), width=1)
+    soft(img, lambda dd: dd.ellipse([x + 140, y + 8, x + 168, y + 26],
+                                    fill=(255, 150, 40, 140)), 4)
+    for bx, by in [(30, 8), (48, 12)]:
+        d.line([x + bx, y + by, x + bx + 4, y + by + 2], fill=(220, 220, 230), width=1)
+        d.line([x + bx + 4, y + by + 2, x + bx + 8, y + by], fill=(220, 220, 230), width=1)
+    # v9 round 2: a sunset glow on the horizon, right side.
+    soft(img, lambda dd: dd.ellipse([x + 100, y + 14, x + 184, y + 30],
+                                    fill=(255, 160, 80, 100)), 4)
 
 
 def art_tile_quake(img, d, x, y, w, h):
@@ -707,6 +838,16 @@ def art_tile_quake(img, d, x, y, w, h):
               fill=(255, 255, 255))
     d.polygon([(x + 112, y + 46), (x + 128, y + 46), (x + 120, y + 48)],
               fill=(120, 40, 30))
+    # v9 B2: a third house on the sand, a dust cloud over the
+    # beach, and one more wave line on the sea.
+    hx = 74
+    d.rectangle([x + hx, y + 28, x + hx + 14, y + 36], fill=(250, 250, 245))
+    d.polygon([(x + hx - 2, y + 28), (x + hx + 7, y + 23), (x + hx + 16, y + 28)],
+              fill=(150, 60, 40))
+    d.rectangle([x + hx + 5, y + 31, x + hx + 9, y + 36], fill=(90, 110, 140))
+    soft(img, lambda dd: dd.ellipse([x + 90, y + 26, x + 130, y + 36],
+                                    fill=(220, 205, 170, 140)), 2)
+    d.line([x + 20, y + 46, x + 36, y + 46], fill=(170, 200, 230), width=2)
 
 
 def art_tile_clipper(img, d, x, y, w, h):
@@ -728,6 +869,14 @@ def art_tile_clipper(img, d, x, y, w, h):
     d.ellipse([x + 136, y + 30, x + 144, y + 38], fill=(220, 220, 220))
     for sy in [24, 28]:
         d.line([x + 60, y + sy, x + 80, y + sy], fill=(150, 150, 170), width=2)
+    # v9 B2: more stars, a blue glow top-right, and a small
+    # grey asteroid with a crater dot bottom-right.
+    for sx, sy in [(70, 20), (110, 4), (150, 18), (20, 20)]:
+        d.ellipse([x + sx, y + sy, x + sx + 2, y + sy + 2], fill=(255, 255, 255))
+    soft(img, lambda dd: dd.ellipse([x + 150, y + 2, x + 184, y + 18],
+                                    fill=(120, 160, 255, 90)), 5)
+    d.ellipse([x + 168, y + 36, x + 174, y + 42], fill=(150, 150, 160))
+    d.ellipse([x + 170, y + 38, x + 172, y + 40], fill=(110, 110, 120))
 
 
 def art_tile_visa(img, d, x, y, w, h):
@@ -756,6 +905,14 @@ def art_tile_visa(img, d, x, y, w, h):
             anchor="mm")
     stamp = stamp.rotate(-7, expand=True, resample=Image.BICUBIC)
     img.paste(stamp, ((x + 96) * SCALE, (y + 24) * SCALE), stamp)
+    # v9 B2: four more EU stars and a paper sheet (application
+    # form) under the passport, bottom-left.
+    for sx, sy in [(44, 22), (8, 18), (52, 8), (30, 26)]:
+        d.ellipse([x + sx - 2, y + sy - 2, x + sx + 2, y + sy + 2], fill=(255, 215, 0))
+    d.rectangle([x + 16, y + 30, x + 52, y + 44], fill=(255, 255, 255),
+                outline=(150, 150, 150), width=1)
+    for ly in [34, 38, 42]:
+        d.line([x + 20, y + ly, x + 48, y + ly], fill=(170, 170, 170), width=1)
 
 
 def art_tile_jobless(img, d, x, y, w, h):
@@ -776,6 +933,12 @@ def art_tile_jobless(img, d, x, y, w, h):
         d.line([(x0 + (x1 - x0) * t0, y0 + (y1 - y0) * t0),
                 (x0 + (x1 - x0) * t1, y0 + (y1 - y0) * t1)],
                fill=(200, 50, 40), width=2)
+    # v9 B2: horizontal gridlines behind the bars and a soft
+    # highlight top-left on the pale paper.
+    for gy in [y + 8, y + 18, y + 28]:
+        d.line([x + 8, gy, x + w - 8, gy], fill=(200, 195, 180), width=1)
+    soft(img, lambda dd: dd.ellipse([x + 10, y + 2, x + 60, y + 12],
+                                    fill=(255, 255, 255, 90)), 3)
 
 
 def art_tile_congo(img, d, x, y, w, h):
@@ -798,12 +961,22 @@ def art_tile_congo(img, d, x, y, w, h):
     d.line([x + 18, y + 26, x + 28, y + 20], fill=(40, 26, 20), width=2)
     d.ellipse([x + 4, y + 16, x + 32, y + 24], fill=(52, 84, 44))
     # walking figures, dark silhouettes on the ridge line
-    for fx, fh in [(70, 10), (86, 12), (102, 10), (120, 12), (138, 10)]:
+    for fx, fh in [(70, 10), (86, 12), (102, 10), (120, 12), (138, 10),
+                   (154, 10), (170, 12)]:
         fy = y + 38
         d.ellipse([x + fx, fy - fh, x + fx + 4, fy - fh + 4], fill=(28, 18, 24))
         d.rectangle([x + fx, fy - fh + 4, x + fx + 4, fy], fill=(28, 18, 24))
         d.line([x + fx + 1, fy, x + fx - 1, fy + 4], fill=(28, 18, 24), width=2)
         d.line([x + fx + 3, fy, x + fx + 5, fy + 4], fill=(28, 18, 24), width=2)
+    # v9 B2: two more walking figures, three birds in the dusk
+    # sky, and a second acacia on the right ridge.
+    for bx, by in [(40, 8), (90, 6), (140, 10)]:
+        d.line([x + bx, y + by, x + bx + 4, y + by + 3], fill=(40, 30, 30), width=1)
+        d.line([x + bx + 4, y + by + 3, x + bx + 8, y + by], fill=(40, 30, 30), width=1)
+    d.line([x + 165, y + 34, x + 165, y + 22], fill=(40, 26, 20), width=2)
+    d.line([x + 165, y + 26, x + 155, y + 20], fill=(40, 26, 20), width=2)
+    d.line([x + 165, y + 26, x + 175, y + 20], fill=(40, 26, 20), width=2)
+    d.ellipse([x + 151, y + 16, x + 179, y + 24], fill=(52, 84, 44))
 
 
 def art_tile_brazil(img, d, x, y, w, h):
@@ -837,6 +1010,13 @@ def art_tile_brazil(img, d, x, y, w, h):
                (x + 17, y + 32), (x + 8, y + 24)], fill=(30, 130, 60))
     d.line([(x + 12, y + 19), (x + 16, y + 24), (x + 23, y + 13)],
            fill=(255, 255, 255), width=2)
+    # v9 B2: a pale sun glow top-right, a small green flag on the
+    # dome's apex, and a ground shadow line under the base.
+    soft(img, lambda dd: dd.ellipse([x + 140, y + 2, x + 180, y + 16],
+                                    fill=(255, 250, 220, 150)), 4)
+    d.line([x + 54, y + 4, x + 54, y + 16], fill=(120, 120, 120), width=1)
+    d.polygon([(x + 54, y + 4), (x + 66, y + 7), (x + 54, y + 10)], fill=(30, 130, 60))
+    d.line([x + 16, y + h - 3, x + 170, y + h - 3], fill=(180, 184, 188), width=1)
 
 
 def art_tile_train(img, d, x, y, w, h):
@@ -873,6 +1053,15 @@ def art_tile_train(img, d, x, y, w, h):
     soft(img, lambda dd: dd.polygon([(x + w - 30, y + 36), (x + w - 2, y + 33),
                                      (x + w - 2, y + 39), (x + w - 30, y + 40)],
                                     fill=(255, 240, 160, 200)), 2)
+    # v9 B2: more stars, a third flag pole on the train roof, and
+    # a shooting star top-left.
+    for sx, sy in [(50, 14), (150, 10), (180, 16), (240, 6)]:
+        d.ellipse([x + sx, y + sy, x + sx + 2, y + sy + 2], fill=(255, 255, 255))
+    d.line([x + 228, y + 8, x + 228, y + 26], fill=(200, 200, 200), width=2)
+    d.polygon([(x + 228, y + 8), (x + 242, y + 12), (x + 228, y + 16)],
+              fill=(200, 50, 40))
+    d.line([x + 20, y + 6, x + 40, y + 12], fill=(255, 255, 255), width=1)
+    d.ellipse([x + 38, y + 11, x + 41, y + 14], fill=(255, 255, 255))
 
 
 def art_scaled(img, fn, x, y, w, h):
@@ -975,9 +1164,30 @@ TILES = [
          source="NASA", badge="OFFICIAL", badge_color=GREEN),
 ]
 
-# 16 index items, numbered 14-29. (num, kicker, text, source).
-# Cut from v3's 20: PNG Bougainville, Canada export hack,
-# Kim Keon Hee, Sri Lanka 350 — the weakest four.
+# 24 index items, numbered 14-37. (num, kicker, text, source).
+# v9: 16 -> 24, following dede-alin (37 stories, top win rate
+# 98.6890%): breadth is what the v7 judge cited in every weak
+# call ("breadth advantage is decisive"). The 8 new items were
+# verified firsthand by web search for THIS build (Dec 3, 2026
+# closes / Dec 3 reports), with our own wording — NOT copied
+# from dede-alin or any other entry. Three candidates FAILED
+# date verification and were REPLACED, not included: Kharkiv
+# bus-station strike (2 Dec, AP/Reuters), Epstein Files Act II
+# Senate vote (2 Dec, unanimous consent), PNG Bougainville
+# 81-25 vote (2 Dec, Reuters). The 8 that made it:
+#  MEXICO Baja floods: 257 rescued — figure reported Dec 3
+#    (San Diego Red, Dec 3 10:50 AM PST; state update)
+#  SALESFORCE closes ~5% lower at $182.88 (Zacks, Dec 3 close)
+#  NVIDIA -0.76% to $150.57 as Huang testifies (Dec 3 close,
+#    Finnhub history + Motley Fool; -4% was premarket only)
+#  BITCOIN -11% to a two-year low on the NSA warning (Dec 3;
+#    -14% intraday low, pared to ~$53,500 — close ~-11%)
+#  GOLD +2.5% to $3,771 on haven flows (Dec 3 COMEX settle)
+#  SNOWFLAKE +6% premarket on revenue beat (Dec 3 premarket,
+#    +43% revenue; earnings themselves were Dec 2 after-hours)
+#  CHINA services PMI 51.4 beats forecast 50.6 (Dec 3 release)
+#  EUROZONE jobless rate edges up to 6.6% (Dec 3 release)
+# No duplicates with the existing 16 (OIL Brent was already #21).
 INDEX = [
     (14, "CLIMATE", "UN sees strongest El Ni\u00f1o since 1950", "WMO"),
     (15, "SAUDI", "Houthi debris hits Riyadh tower", "AL-MONITOR"),
@@ -995,6 +1205,14 @@ INDEX = [
     (27, "MALAYSIA", "Court acquits ex-PM Muhyiddin", "THE STAR"),
     (28, "ETHIOPIA", "Backs presidency overhaul", "WASH. POST"),
     (29, "CHESS", "Game 8 drawn; Sindarov leads 5-3", "FIDE"),
+    (30, "MEXICO", "Baja floods: 257 rescued", "SAN DIEGO RED"),
+    (31, "SALESFORCE", "Closes 5% lower on soft outlook", "ZACKS"),
+    (32, "NVIDIA", "Dips 0.8% as Huang testifies", "FOOL"),
+    (33, "BITCOIN", "Slides 11% to two-year low", "COINDESK"),
+    (34, "GOLD", "Rises to $3,771 on haven flows", "COMEX"),
+    (35, "SNOWFLAKE", "Up 6% premarket on revenue beat", "BARRON'S"),
+    (36, "CHINA", "Services PMI beats at 51.4", "RATINGDOG"),
+    (37, "EUROZONE", "Jobless rate edges up to 6.6%", "EUROSTAT"),
 ]
 
 SOURCES = ("AFP \u00b7 REUTERS \u00b7 AP \u00b7 BBC \u00b7 COPERNICUS \u00b7 KCNA \u00b7 NASA \u00b7 "
@@ -1011,13 +1229,17 @@ NUMBERS = [
     ("3,915", "8", "NEPAL FLOOD MISSING", "DECLARED DEAD"),
 ]
 
-# region counts, must sum to 29 (matches the story list above)
+# region counts, must sum to 37 (matches the story list above).
+# v9: the 8 new index items are 6x AMERICAS (Mexico, Salesforce,
+# Nvidia, Bitcoin, Gold, Snowflake), 1x ASIA-PACIFIC (China PMI),
+# 1x EUROPE (Eurozone jobless) — Dec 3 was a big US markets day,
+# so the bar is honestly Americas-heavy now.
 REGIONS = [
     ("CLIMATE", 2, (46, 125, 50)),
-    ("EUROPE", 5, (46, 90, 172)),
+    ("EUROPE", 6, (46, 90, 172)),
     ("MIDDLE EAST", 6, (200, 50, 40)),
-    ("AMERICAS", 7, (14, 124, 107)),
-    ("ASIA-PACIFIC", 6, (194, 94, 0)),
+    ("AMERICAS", 13, (14, 124, 107)),
+    ("ASIA-PACIFIC", 7, (194, 94, 0)),
     ("AFRICA", 2, (123, 75, 166)),
     ("SPACE", 1, (107, 107, 107)),
 ]
@@ -1048,11 +1270,12 @@ TIMELINE = [
 
 
 def index_item(d, x, y, num, kicker, text, source, colw):
-    """One numbered index line at 11px: red number + bold kicker +
-    text, source right-aligned. Returns True if it fits."""
-    fb = F(SANS_B, 11)
-    f = F(SANS, 11)
-    fs = F(SANS, 9)
+    """One numbered index line at 10px: red number + bold kicker +
+    text, source right-aligned. v9: 10px (was 11px) so 12 rows fit
+    in 2 columns; returns True if it fits."""
+    fb = F(SANS_B, 10)
+    f = F(SANS, 10)
+    fs = F(SANS, 8)
     left = f"{num} {kicker} {text}"
     lw = d.textlength(left, font=f)
     sw = d.textlength(source, font=fs)
@@ -1079,7 +1302,7 @@ def render():
     # subtitle, all on navy — the newspaper weight #1 carries.
     d.rectangle([6, 6, W - 7, 118], fill=NAVY_DARK)
     d.text((34, 12), "THE WORLD IN ONE DAY", font=F(SANS_B, 13), fill=GOLD)
-    d.text((W - 34, 13), "29 SOURCED STORIES \u00b7 13 DRAWN SCENES \u00b7 16 IN BRIEF \u00b7 ALL TIMES UTC",
+    d.text((W - 34, 13), "37 SOURCED STORIES \u00b7 13 DRAWN SCENES \u00b7 24 IN BRIEF \u00b7 ALL TIMES UTC",
            font=F(SANS_B, 11), fill=GOLD, anchor="rt")
     mast = "Thursday 3 December 2026"
     msize = 76
@@ -1122,11 +1345,11 @@ def render():
         # either: the numbers float in white space, 7px clear of
         # the next digit.
 
-    # region counts bar (widths proportional to counts, total 29;
+    # region counts bar (widths proportional to counts, total 37;
     # narrow segments get a 62px minimum so their 11px labels fit)
     ry = 192
     total = sum(c for _, c, _ in REGIONS)
-    assert total == 29, total
+    assert total == 37, total
     minw = 62
     flex = (W - 56) - minw * len(REGIONS)
     flex_total = sum(max(c - 1, 0) for _, c, _ in REGIONS)
@@ -1182,11 +1405,14 @@ def render():
         d.text((x + 8, y + hh - 15), hro["source"], font=F(SANS, 11), fill=GREY)
         badge(d, x + hw - 8, y + hh - 19, hro["badge"], hro["badge_color"])
 
-    # 10 tiles (4-13), 2 rows x 5 columns. Rich art strip on top
-    # with a small red stat chip; kicker, headline and body on
-    # white paper below; source + pill at the bottom, on white.
+    # 10 tiles (4-13), 2 rows x 5 columns. v9: card height 150->142
+    # so the bottom section gains 16px for the 24-row index below
+    # (tiles end 797, was 813). Internals compressed to match:
+    # body 106->104 with 13px leading, source 135->131, pill
+    # 131->124 (halo bottom 141, 1px clear of the 142 card edge).
+    # Headline stays at y+66 (2 lines end ~103, body starts 104).
     tw = (W - 56 - 4 * 8) // 5
-    th = 150
+    th = 142
     for i, t in enumerate(TILES):
         r, c = divmod(i, 5)
         x = 28 + c * (tw + 8)
@@ -1202,18 +1428,21 @@ def render():
         check(len(wrap(d, t["body"], F(SANS, 12), tw - 12)) <= 2,
               f"tile {t['num']} body >2 lines")
         block(d, x + 6, y + 66, t["head"], F(SANS_B, 18), tw - 12, 19, max_lines=2)
-        block(d, x + 6, y + 106, t["body"], F(SANS, 12), tw - 12, 14, max_lines=2)
-        # v5: source + pill lifted 3px — v4's pill halo ran 3px past
-        # the card's bottom border, same defect as the heroes.
-        d.text((x + 6, y + 135), t["source"], font=F(SANS, 10), fill=GREY)
-        badge(d, x + tw - 6, y + 131, t["badge"], t["badge_color"])
+        block(d, x + 6, y + 104, t["body"], F(SANS, 12), tw - 12, 13, max_lines=2)
+        # v9: source + pill lifted with the shorter card — v4's pill
+        # halo ran 3px past the card's bottom border (same defect
+        # class v5 fixed for the 150px card).
+        d.text((x + 6, y + 131), t["source"], font=F(SANS, 10), fill=GREY)
+        badge(d, x + tw - 6, y + 124, t["badge"], t["badge_color"])
 
-    # map + numbered index
-    my = 819
+    # map + numbered index. v9: section moved up 16px (tiles end
+    # 797 now) so 24 index rows fit: 2 columns x 12 rows at 10px /
+    # 11px pitch, 816..947, SOURCES pushed 4px down to 950.
+    my = 803
     d.text((28, my), "WHERE IT HAPPENED \u2014 13 PINS", font=F(SANS_B, 13), fill=INK)
-    d.text((W - 28, my), "ALSO ON THURSDAY 3 DECEMBER \u2014 16 MORE STORIES",
+    d.text((W - 28, my), "ALSO ON THURSDAY 3 DECEMBER \u2014 24 MORE STORIES",
            font=F(SANS_B, 13), fill=RED, anchor="rt")
-    map_w, map_h, map_x, map_y = 320, 100, 28, 832
+    map_w, map_h, map_x, map_y = 320, 100, 28, 816
     map_img = Image.open(MAP_PATH).resize((map_w * SCALE, map_h * SCALE), Image.LANCZOS)
     img.paste(map_img, (map_x * SCALE, map_y * SCALE))
     d.rectangle([map_x, map_y, map_x + map_w, map_y + map_h], outline=INK, width=1)
@@ -1226,25 +1455,27 @@ def render():
                anchor="mm")
     colw2 = (W - 28 - (map_x + map_w + 8) - 8) // 2
     for i, (num, kicker, text, source) in enumerate(INDEX):
-        col, row = divmod(i, 8)
+        col, row = divmod(i, 12)
         x = map_x + map_w + 8 + col * (colw2 + 8)
-        y = map_y + row * 13
+        y = map_y + row * 11
         ok = index_item(d, x, y, num, kicker, text, source, colw2)
         check(ok, f"index {num} overflow")
 
-    # one SOURCES line for the index stories
+    # one SOURCES line for the index stories (v9: 950, was 946 —
+    # the 12-row index ends ~947; the per-item source tags carry
+    # the new outlets, this line is unchanged)
     _sw = d.textlength("SOURCES: ", font=F(SANS_B, 11))
     _tw = _sw + d.textlength(SOURCES, font=F(SANS, 11))
     _sx = 512 - _tw / 2
     check(_tw <= 968, f"sources line overflow: {_tw:.0f}")
-    d.text((_sx, 946), "SOURCES: ", font=F(SANS_B, 11), fill=INK)
-    d.text((_sx + _sw, 946), SOURCES, font=F(SANS, 11), fill=INK)
+    d.text((_sx, 950), "SOURCES: ", font=F(SANS_B, 11), fill=INK)
+    d.text((_sx + _sw, 950), SOURCES, font=F(SANS, 11), fill=INK)
 
-    # colophon + certainty legend
-    d.text((512, 958),
+    # colophon + certainty legend (v9: +4px with the footer shift)
+    d.text((512, 962),
            "Every story here happened, or was first reported, on Thursday 3 December 2026.",
            font=F(SANS, 11), fill=INK, anchor="mt")
-    d.text((512, 970),
+    d.text((512, 974),
            "CERTAINTY \u2014 OFFICIAL = on the record \u00b7 CONFIRMED = 2+ outlets \u00b7 REPORTED = one outlet \u00b7 CLAIM = one side\u2019s account",
            font=F(SANS, 11), fill=INK, anchor="mt")
 
@@ -1255,7 +1486,10 @@ def render():
     # 1px under the CERTAINTY line (977 vs 978), the defect the
     # user spotted in the footer. Now 5px clear above, 4px to the
     # outer frame below.
-    dy = 982
+    # v9: box dropped to 986 (+4px with the footer shift) and
+    # line pitch tightened 13->12 so the 2-line box (28px) ends
+    # 1014, 3px clear of the outer frame at 1017.
+    dy = 986
     dc = ("Not 3 December: Buffett died 1 Dec (96) \u00b7 Caine died 1 Dec (93) \u00b7 "
           "Kyiv embassy 2 Dec \u00b7 Kyiv toll 24 was 2 Dec \u00b7 Estonia shut 30 Nov \u00b7 "
           "Spain voted 29 Nov \u00b7 Alaska quake 29\u201330 Nov \u00b7 Mexico quake 30 Nov \u00b7 "
@@ -1277,12 +1511,12 @@ def render():
     if cur:
         lines.append(cur)
     check(len(lines) <= 3, f"DATE CHECK wrapped to {len(lines)} lines, expected <=3")
-    box_h = 13 * len(lines) + 4
+    box_h = 12 * len(lines) + 4
     d.rectangle([28, dy, W - 28, dy + box_h], outline=RED, width=2)
     d.text((34, dy + 2), lab, font=F(SANS_B, 11), fill=RED)
     d.text((34 + lab_w, dy + 2), lines[0], font=F(SANS, 11), fill=INK)
     for li in range(1, len(lines)):
-        d.text((34, dy + 2 + 13 * li), lines[li], font=F(SANS, 11), fill=INK)
+        d.text((34, dy + 2 + 12 * li), lines[li], font=F(SANS, 11), fill=INK)
     check(dy + box_h <= 1017, "DATE CHECK crosses the bottom border")
 
     # v7: grain REMOVED. Measured: even alpha=1 grain costs ~370 KB of
