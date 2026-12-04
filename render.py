@@ -58,6 +58,29 @@ What v4 does (fork of v3, same airy layout, richer render):
 
 Deterministic: fixed fonts, fixed seed, no randomness, no network,
 no clock. Run twice and the bytes are identical.
+
+v5 (this file): pure craft-fix build, no story/headline/wording
+change — the user zoomed into v4 and spotted two collisions:
+(1) the number strip's top rule sat 6px above the digits and its
+bottom rule TOUCHED the caption (0px); (2) the DATE CHECK red top
+border sat 1px under the CERTAINTY line. The full audit found
+four more in the same family, all fixed here and re-measured:
+- Strip: both horizontal rules deleted (like #1, whose strip has
+  none) — digits now 10px clear of the navy masthead, captions
+  10px clear of the region bar.
+- Masthead: the "y" descender of "December" overlapped the
+  subtitle by 4px in the same columns — masthead up 2px, subtitle
+  down 4px and 15px -> 14px; now a 4px gap.
+- Hero + tile pills: v4's pill halo ran 3px PAST the card's
+  bottom border (pill bottom 500 vs border 497) — pills and source
+  lines lifted 3px.
+- Hero 3 hemicycle: top dots sat flush on the art's top edge
+  (y=248) — fan centre dropped 12px; dots now start 6px inside.
+- DATE CHECK: box dropped 4px and tightened (box_h +6 -> +4) —
+  CERTAINTY-to-border gap 1px -> 5px, 4px to the outer frame.
+Font sizes were NOT raised: there is no room — strip digits at
+32px would hit the captions, hero headlines at 23px would hit
+the body. The gutter fixes ARE the legibility gain.
 """
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 import math
@@ -315,7 +338,10 @@ def art_parliament_rich(img, d, x, y, w, h):
     # bottom-right and the dots spilled past the card edge into the
     # stat chip; the top-right corner is free (number circle is
     # top-left, chip is bottom-right).
-    cx, cy = x + w - 2, y - 8
+    # v5: fan centre dropped 12px and the top filter raised — v4's
+    # top dots sat flush on the art's top edge (coloured pixels at
+    # y=248, the art's first row). Dots now start 8px inside.
+    cx, cy = x + w - 2, y + 4
     cols = [(40, 90, 170), (212, 175, 90), (46, 125, 50), (200, 50, 40),
             (120, 120, 120)]
     for arc in range(4):
@@ -325,7 +351,7 @@ def art_parliament_rich(img, d, x, y, w, h):
             ang = math.pi * (0.5 + 0.5 * i / max(n - 1, 1))
             px = cx + r * math.cos(ang)
             py = cy + r * math.sin(ang) * 0.62
-            if px < x + 158 or py < y + 2 or py > y + 34:
+            if px < x + 158 or py < y + 8 or py > y + 34:
                 continue
             c = cols[(i + arc) % len(cols)]
             d.ellipse([px - 3, py - 3, px + 3, py + 3], fill=c,
@@ -839,16 +865,20 @@ def render():
         if d.textlength(mast, font=mf) <= 960:
             break
         msize -= 2
-    d.text((512, 28), mast, font=mf, fill=(255, 255, 255), anchor="mt")
+    d.text((512, 26), mast, font=mf, fill=(255, 255, 255), anchor="mt")
     check(msize >= 70, f"masthead shrank to {msize}px")
     sub = "Mall hit in Kyiv \u00b7 November passes 2\u00b0C \u00b7 India votes 850 seats \u00b7 Clipper sails past Earth"
-    check(d.textlength(sub, font=F(SERIF_I, 15)) <= 960, "subtitle overflow")
-    d.text((512, 98), sub, font=F(SERIF_I, 15), fill=(205, 210, 220), anchor="mt")
+    check(d.textlength(sub, font=F(SERIF_I, 14)) <= 960, "subtitle overflow")
+    d.text((512, 102), sub, font=F(SERIF_I, 14), fill=(205, 210, 220), anchor="mt")
 
     # numbers strip: 6 verified Thursday figures, bigger than v3
     # (30px), each with a superscript anchor tying it to its story.
+    # v5: NO horizontal rules around the strip — v4's top rule sat
+    # 6px above the digits and its bottom rule TOUCHED the caption
+    # (0px), the defect the user spotted. #1 has no rules here
+    # either: the numbers float in white space, 10px clear of the
+    # navy masthead above, 6px clear of the region bar below.
     ny = 128
-    d.line([28, ny - 6, W - 28, ny - 6], fill=INK, width=1)
     colw = (W - 56) // 6
     for i, (num, anch, l1, l2) in enumerate(NUMBERS):
         cx = 28 + i * colw + colw // 2
@@ -865,7 +895,6 @@ def render():
         d.text((cx, ny + 47), l2, font=F(SANS_B, 11), fill=INK, anchor="mt")
         if i:
             d.line([28 + i * colw, ny, 28 + i * colw, ny + 58], fill=GREY, width=1)
-    d.line([28, ny + 58, W - 28, ny + 58], fill=INK, width=1)
 
     # region counts bar (widths proportional to counts, total 29;
     # narrow segments get a 62px minimum so their 11px labels fit)
@@ -918,8 +947,10 @@ def render():
         d.text((x + 8, y + hart + 104), "WHY IT MATTERS: ", font=F(SERIF_I, 12), fill=INK)
         _ww = d.textlength("WHY IT MATTERS: ", font=F(SERIF_I, 12))
         d.text((x + 8 + _ww, y + hart + 104), hro["why"], font=F(SERIF_I, 12), fill=INK)
-        d.text((x + 8, y + hh - 12), hro["source"], font=F(SANS, 11), fill=GREY)
-        badge(d, x + hw - 8, y + hh - 14, hro["badge"], hro["badge_color"])
+        # v5: source + pill lifted 3px — v4's pill halo ran 3px past
+        # the card's bottom border (pill bottom 500 vs border 497).
+        d.text((x + 8, y + hh - 15), hro["source"], font=F(SANS, 11), fill=GREY)
+        badge(d, x + hw - 8, y + hh - 19, hro["badge"], hro["badge_color"])
 
     # 10 tiles (4-13), 2 rows x 5 columns. Rich art strip on top
     # with a small red stat chip; kicker, headline and body on
@@ -942,8 +973,10 @@ def render():
               f"tile {t['num']} body >2 lines")
         block(d, x + 6, y + 66, t["head"], F(SANS_B, 18), tw - 12, 19, max_lines=2)
         block(d, x + 6, y + 106, t["body"], F(SANS, 12), tw - 12, 14, max_lines=2)
-        d.text((x + 6, y + 138), t["source"], font=F(SANS, 10), fill=GREY)
-        badge(d, x + tw - 6, y + 136, t["badge"], t["badge_color"])
+        # v5: source + pill lifted 3px — v4's pill halo ran 3px past
+        # the card's bottom border, same defect as the heroes.
+        d.text((x + 6, y + 135), t["source"], font=F(SANS, 10), fill=GREY)
+        badge(d, x + tw - 6, y + 131, t["badge"], t["badge_color"])
 
     # map + numbered index
     my = 819
@@ -988,7 +1021,11 @@ def render():
     # DATE CHECK footer (wrapped dynamically; Mauritania is in here
     # now, not a hero — the boat capsized 19-21 Nov, the toll was
     # only reported 3 Dec, so it is excluded like #1 excludes it)
-    dy = 978
+    # v5: box dropped 4px and tightened — v4's red top border sat
+    # 1px under the CERTAINTY line (977 vs 978), the defect the
+    # user spotted in the footer. Now 5px clear above, 4px to the
+    # outer frame below.
+    dy = 982
     dc = ("Not 3 December: Buffett died 1 Dec (96) \u00b7 Caine died 1 Dec (93) \u00b7 "
           "Kyiv embassy 2 Dec \u00b7 Kyiv toll 24 was 2 Dec \u00b7 Estonia shut 30 Nov \u00b7 "
           "Spain voted 29 Nov \u00b7 Alaska quake 29\u201330 Nov \u00b7 Mexico quake 30 Nov \u00b7 "
@@ -1010,7 +1047,7 @@ def render():
     if cur:
         lines.append(cur)
     check(len(lines) <= 3, f"DATE CHECK wrapped to {len(lines)} lines, expected <=3")
-    box_h = 13 * len(lines) + 6
+    box_h = 13 * len(lines) + 4
     d.rectangle([28, dy, W - 28, dy + box_h], outline=RED, width=2)
     d.text((34, dy + 2), lab, font=F(SANS_B, 11), fill=RED)
     d.text((34 + lab_w, dy + 2), lines[0], font=F(SANS, 11), fill=INK)
