@@ -203,6 +203,18 @@ SANS_B = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
 MASTHEAD = "/usr/share/fonts/truetype/noto/NotoSerif-ExtraCondensedBold.ttf"
 MASTHEAD_NUM = "/usr/share/fonts/truetype/noto/NotoSerif-Bold.ttf"
 MAP_PATH = "/home/hatch/workspace/makefun/news-image-20261203-work/world_map5.png"
+# v10: dark dotted map (dede-alin forensic). The top entries' .webp
+# og-cards are LOSSY, so every colour-count comparison against them
+# was inflated ~2x — proven by re-encoding our own v9 PNG as lossy
+# WebP q80: 53,240 -> 99,022 unique colours, and the tight masthead
+# crop 1,698 -> 6,079, matching dede-alin's 6,410. The "text-zone
+# density gap" was a delivery-format artefact, not a render gap, and
+# our 76px masthead is already LARGER than dede's. The one REAL visual
+# difference left is dede's dark navy dotted world map vs our pale
+# cream map, so v10 swaps the map: navy panel (16,28,52) with cream
+# dots sampled from the world_map5 land mask (8px staggered grid,
+# radius 3 at 2x). Pins and geometry are unchanged.
+MAP_DOTTED_PATH = "/home/hatch/workspace/makefun/news-image-20261203-work/world_map5_dotted.png"
 OUT_RGB = "/home/hatch/workspace/makefun/news-image-20261203-work/entry-1203-rgb.png"
 OUT_PAL = "/home/hatch/workspace/makefun/news-image-20261203-work/entry-1203-pal.png"
 REPO_PNG = "/home/hatch/workspace/makefun/news-image-20261203-entry/entry.png"
@@ -1443,7 +1455,9 @@ def render():
     d.text((W - 28, my), "ALSO ON THURSDAY 3 DECEMBER \u2014 24 MORE STORIES",
            font=F(SANS_B, 13), fill=RED, anchor="rt")
     map_w, map_h, map_x, map_y = 320, 100, 28, 816
-    map_img = Image.open(MAP_PATH).resize((map_w * SCALE, map_h * SCALE), Image.LANCZOS)
+    # v10: dotted navy map (see MAP_DOTTED_PATH note above) — same
+    # size and geometry as the cream map, so pins land identically.
+    map_img = Image.open(MAP_DOTTED_PATH).resize((map_w * SCALE, map_h * SCALE), Image.LANCZOS)
     img.paste(map_img, (map_x * SCALE, map_y * SCALE))
     d.rectangle([map_x, map_y, map_x + map_w, map_y + map_h], outline=INK, width=1)
     for num, px, py in PINS_BASE:
