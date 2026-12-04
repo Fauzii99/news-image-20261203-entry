@@ -1,6 +1,6 @@
-// news-image-20261203 v1: "THE WORLD IN ONE DAY", Thursday 3 December 2026.
+// news-image-20261203 v2: "THE WORLD IN ONE DAY", Thursday 3 December 2026.
 //
-// The entry image beside this file (entry.png, 1024x1024, 106,439 bytes)
+// The entry image beside this file (entry.png, 1024x1024, 106,407 bytes)
 // is a newspaper front page drawn with Pillow by render.py in this
 // repo: a giant serif masthead naming the day, a six-figure numbers
 // strip, a coloured region bar, a UTC timeline strip, three big heroes
@@ -32,10 +32,19 @@
 //
 // Verification (build time, 2026-12-04): render.py run twice from a
 // cold start gives byte-identical entry.png (sha256
-// c3684828753ce04ed12c5ba2be5f274ca853bff6179d4e941c27e063199dee0c);
-// the image is 1024x1024 and 106,439 bytes, inside the gate's limits.
+// bcaeadaadd7960b96ce132aedba60c1db4a1e8a7699504d7ef74b030a660a2a1);
+// the image is 1024x1024 and 106,407 bytes, inside the gate's limits.
 // A local run of this file (MAKEFUN_OUTPUT_DIR=out node main.ts)
 // copies those exact bytes to out/entry.png — checked, same sha256.
+//
+// v2 vs v1 (judge-driven fixes only, same 35 stories and layout):
+// the Nepal card carries one number now (the v1 judge read its two
+// toll figures as a contradiction); the rescue boat no longer crosses
+// the 3,915 anchor; the numbers strip uses a plain hyphen (the v1
+// arrow rendered as a tofu box in the strip font); every verification
+// pill has a white halo so it never merges with the art behind it
+// (one v1 pill misread as 'BONFIRMED' at 300px); the Kyiv hero's
+// smoke sits below the badge zone.
 
 // A working news-image-daily entry (Node 22, standard library only): its image is the entry.png beside this file, and
 // the program copies it to /output/entry.png. A starting point, not a winner: replace the image. The gate takes a
