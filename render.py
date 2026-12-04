@@ -1099,9 +1099,9 @@ def art_scaled(img, fn, x, y, w, h):
 # this build (BBC/Africanews/France 24 for DR Congo; Agencia
 # Senado for Brazil), not copied from #1's image.
 HEROES = [
-    dict(num=1, kicker="UKRAINE \u00b7 WAR", chip="4 KILLED",
-         head="Russian drone hits Kyiv mall, killing four",
-         body="A daytime drone hit the Oasis mall minutes after an all-clear; 30+ hurt in Kyiv.",
+    dict(num=1, kicker="UKRAINE \u00b7 WAR", chip="5 KILLED",
+         head="Russian drone hits Kyiv mall, killing five",
+         body="A daytime drone hit the Oasis mall minutes after an all-clear; 5 killed, 31 hurt in Kyiv.",
          why="Third straight day over Kyiv.",
          source="The Guardian \u00b7 Kyiv Independent",
          badge="CONFIRMED", badge_color=TEAL, art=art_mall_rich),
@@ -1233,7 +1233,7 @@ SOURCES = ("AFP \u00b7 REUTERS \u00b7 AP \u00b7 BBC \u00b7 COPERNICUS \u00b7 KCN
 # Number strip: (figure, anchor story number, label line 1, line 2).
 # Anchors tie each figure to its story, like #1's superscripts.
 NUMBERS = [
-    ("4", "1", "KILLED AT KYIV MALL", "DRONE STRIKE"),
+    ("5", "1", "KILLED ACROSS KYIV", "ON THURSDAY"),
     ("+2.05\u00b0C", "2", "NOVEMBER 2.05\u00b0C OVER", "PRE-INDUSTRIAL"),
     ("550\u2192850", "3", "INDIA 550\u2192850 SEATS", "IN LOWER HOUSE"),
     ("181,000", "4", "US JOBLESS CLAIMS", "LOWEST SINCE 1969"),
